@@ -1,0 +1,1168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>An Amazing Walk | Learn...Wow!</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;800&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --forest:#1f3d2b; --forest2:#2d5a3d; --moss:#6b8f4e; --amber:#e9a23b; --amber2:#f6c56b;
+  --cream:#fbf6ea; --ink:#1b241e; --muted:#5d6b60; --card:#ffffff; --danger:#c0392b; --ok:#2e8b57;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Nunito,system-ui,sans-serif;background:var(--cream);color:var(--ink);}
+b,strong{color:var(--forest);font-weight:800}
+.wrap{max-width:1100px;margin:0 auto;padding:12px}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;margin:.2em 0}
+button{font-family:inherit;cursor:pointer}
+
+/* Banner */
+.banner{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;border-radius:14px;overflow:hidden;margin-bottom:12px}
+.banner div{aspect-ratio:1/1;background:#cfd8c9 center/cover no-repeat;position:relative}
+.banner div span{position:absolute;bottom:0;left:0;right:0;font-size:11px;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.7));padding:10px 4px 3px;text-align:center;font-weight:800}
+@media(max-width:640px){.banner{grid-template-columns:repeat(4,1fr)}}
+
+.hero{background:linear-gradient(135deg,var(--forest),var(--forest2));color:#fff;border-radius:16px;padding:18px 20px;margin-bottom:14px}
+.hero h1{font-size:34px;color:var(--amber2)}
+.hero p{margin:.3em 0 0;opacity:.95}
+
+/* Walk tiles */
+.rowlabel{font-weight:800;color:var(--forest);margin:14px 0 6px;font-size:18px}
+.tiles{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
+@media(max-width:800px){.tiles{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:460px){.tiles{grid-template-columns:repeat(2,1fr)}}
+.tile{border:none;border-radius:14px;overflow:hidden;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.08);padding:0;text-align:left;position:relative}
+.tile .ph{aspect-ratio:4/3;background:#cfd8c9 center/cover no-repeat}
+.tile .nm{padding:8px 10px;font-weight:800;font-size:14px}
+.tile .soon{position:absolute;top:8px;right:8px;background:rgba(0,0,0,.65);color:#fff;font-size:11px;padding:3px 7px;border-radius:20px}
+.tile.live{outline:3px solid var(--amber)}
+.tile.live .soon{background:var(--amber);color:var(--ink)}
+.tile:disabled{opacity:.6;cursor:default}
+
+/* Panels */
+.panel{background:#fff;border-radius:16px;padding:16px;box-shadow:0 2px 10px rgba(0,0,0,.07);margin-bottom:12px}
+.opts{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:8px 0 14px}
+.opts.six{grid-template-columns:repeat(3,1fr)}
+@media(max-width:520px){.opts.six{grid-template-columns:repeat(2,1fr)}}
+.opt{border:2px solid #dfe5da;background:#fbfcf9;border-radius:12px;padding:10px;text-align:left;font-size:14px}
+.opt b{display:block;font-size:15px}
+.opt.on{border-color:var(--amber);background:#fff6e5}
+.big{background:var(--amber);color:var(--ink);border:none;border-radius:12px;padding:12px 20px;font-weight:800;font-size:17px}
+.ghost{background:#eef2ea;color:var(--forest);border:none;border-radius:10px;padding:8px 12px;font-weight:800;font-size:14px}
+.mrpaul{display:flex;gap:10px;align-items:flex-start;background:#f3f7ef;border-radius:12px;padding:10px;margin:8px 0}
+.face{width:42px;height:42px;border-radius:50%;background:var(--forest);color:var(--amber2);display:flex;align-items:center;justify-content:center;font-weight:800;flex:none;font-family:Fraunces,serif}
+
+/* Walk screen */
+.stage{position:relative;border-radius:16px;overflow:hidden;background:#000;height:380px;user-select:none}
+@media(max-width:640px){.stage{height:300px}}
+.view{position:absolute;inset:0;transition:transform .7s ease;transform-origin:50% 50%}
+.view canvas{width:100%;height:100%;display:block}
+.view.left{transform:translateX(9%) scale(1.15)}
+.view.right{transform:translateX(-9%) scale(1.15)}
+.view.up{transform:translateY(22%) scale(1.25)}
+.view.down{transform:translateY(-20%) scale(1.25)}
+.view.behind{transform:scaleX(-1)}
+.lookTag{position:absolute;top:10px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.55);color:#fff;padding:4px 12px;border-radius:20px;font-weight:800;font-size:13px;display:none}
+.bubble{position:absolute;left:12px;right:12px;bottom:12px;background:rgba(255,255,255,.95);border-radius:14px;padding:10px 12px;display:flex;gap:10px;align-items:center;font-size:15px;box-shadow:0 3px 12px rgba(0,0,0,.25)}
+.bubble .face{width:36px;height:36px;font-size:14px}
+.spot{position:absolute;width:120px;height:120px;border-radius:50%;border:5px solid var(--amber);background:#fff center/cover no-repeat;box-shadow:0 0 0 0 rgba(233,162,59,.8);animation:pulse 1.4s infinite;display:none;align-items:center;justify-content:center;font-size:56px;cursor:pointer}
+.spot small{position:absolute;bottom:-28px;left:50%;transform:translateX(-50%);white-space:nowrap;background:var(--amber);color:var(--ink);font-size:12px;font-weight:800;padding:3px 9px;border-radius:20px}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(233,162,59,.8)}70%{box-shadow:0 0 0 22px rgba(233,162,59,0)}100%{box-shadow:0 0 0 0 rgba(233,162,59,0)}}
+.hud{position:absolute;top:10px;right:10px;background:rgba(0,0,0,.55);color:#fff;border-radius:10px;padding:4px 10px;font-size:13px;font-weight:800}
+.flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .08s}
+
+.looks{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:10px 0}
+.look{border:none;border-radius:12px;padding:10px 4px;background:#e7ede2;font-weight:800;font-size:14px;color:var(--forest)}
+.look span{display:block;font-size:22px}
+.look.glow{background:var(--amber);color:var(--ink);animation:glow 1s infinite alternate}
+@keyframes glow{from{transform:scale(1)}to{transform:scale(1.07)}}
+@media(max-width:520px){.looks{grid-template-columns:repeat(3,1fr)}}
+
+.controls{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.controls .ghost.on{background:var(--amber);color:var(--ink)}
+.vol{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:800;color:var(--muted)}
+.progress{height:8px;background:#e3e8de;border-radius:6px;overflow:hidden;margin:8px 0}
+.progress div{height:100%;width:0;background:linear-gradient(90deg,var(--moss),var(--amber))}
+.foundbar{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{background:#eef2ea;border-radius:20px;padding:3px 10px;font-size:13px;font-weight:800;color:var(--forest)}
+
+/* Card modal */
+.modal{position:fixed;inset:0;background:rgba(10,20,12,.6);display:none;align-items:flex-start;justify-content:center;padding:14px;overflow:auto;z-index:50}
+.card{background:#fff;border-radius:18px;max-width:640px;width:100%;overflow:hidden;margin:auto 0}
+.card .photo{height:260px;background:#dfe6da center/cover no-repeat;display:flex;align-items:center;justify-content:center;font-size:110px;position:relative}
+.card .credit{position:absolute;bottom:6px;right:8px;font-size:11px;background:rgba(0,0,0,.55);color:#fff;padding:2px 7px;border-radius:10px}
+.card .body{padding:14px 16px 18px}
+.cat{display:inline-block;background:var(--forest);color:#fff;border-radius:20px;padding:2px 10px;font-size:12px;font-weight:800}
+.tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:10px 0 6px}
+.tab{border:none;background:#eef2ea;border-radius:10px;padding:8px 2px;font-weight:800;font-size:13px;color:var(--forest)}
+.tab span{display:block;font-size:20px}
+.tab.on{background:var(--amber);color:var(--ink)}
+.sense{background:#f8faf5;border-radius:12px;padding:10px 12px;min-height:70px;line-height:1.5}
+.learn{margin-top:12px}
+.learn h3{font-size:19px;color:var(--forest)}
+.lrow{border-left:4px solid var(--moss);padding:6px 10px;margin:8px 0;background:#fbfcf9;border-radius:0 10px 10px 0;line-height:1.5}
+.lrow .lb{font-weight:800;color:var(--forest);display:block}
+.wow{background:#fff6e5;border:2px dashed var(--amber);border-radius:12px;padding:10px 12px;margin-top:12px;line-height:1.5}
+.choice{display:grid;gap:8px;margin:10px 0}
+.choice button{border:2px solid #dfe5da;background:#fbfcf9;border-radius:12px;padding:12px;text-align:left;font-size:15px;font-weight:600}
+.choice button:disabled{color:var(--ink);opacity:1;cursor:default}
+.choice button.right{border-color:var(--ok);background:#e9f7ef}
+.choice button.wrong{border-color:var(--danger);background:#fdecea}
+.verdict{padding:10px 12px;border-radius:12px;margin:6px 0;line-height:1.5}
+.verdict.good{background:#e9f7ef}.verdict.bad{background:#fdecea}
+.ask{margin-top:14px;background:#f3f7ef;border-radius:12px;padding:10px 12px}
+.ask .ex{font-size:13px;color:var(--muted);margin:2px 0 6px}
+.ask textarea{width:100%;border:2px solid #dfe5da;border-radius:10px;padding:8px;font-family:inherit;font-size:15px;resize:vertical;min-height:54px}
+.answer{margin-top:8px;line-height:1.55;white-space:pre-wrap}
+.playbtn{margin-top:8px}
+
+/* Finish */
+.grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+@media(max-width:600px){.grid2{grid-template-columns:1fr}}
+.fitem{display:flex;gap:10px;align-items:center;background:#f8faf5;border-radius:12px;padding:8px}
+.fitem .th{width:64px;height:64px;border-radius:10px;background:#dfe6da center/cover no-repeat;flex:none;display:flex;align-items:center;justify-content:center;font-size:32px}
+.fitem.miss{opacity:.6}
+.report{white-space:pre-wrap;background:#f8faf5;border-radius:12px;padding:12px;font-size:14px;line-height:1.55;max-height:420px;overflow:auto}
+.hidden{display:none!important}
+.foot{font-size:12px;color:var(--muted);text-align:center;margin:18px 0 8px}
+.foot a{color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="banner" id="banner"></div>
+
+  <!-- ============ MENU ============ -->
+  <section id="menu">
+    <div class="hero">
+      <h1>An Amazing Walk</h1>
+      <p>Step onto a trail, a street or a riverbank. Look left, right, up, down, even behind you. Find the creatures, plants, rocks and surprises along the way, and learn what makes each one amazing.</p>
+    </div>
+    <div class="rowlabel">🌲 Nature Walks</div>
+    <div class="tiles" id="tilesNature"></div>
+    <div class="rowlabel">🏙️ City &amp; World Walks</div>
+    <div class="tiles" id="tilesCity"></div>
+  </section>
+
+  <!-- ============ START (setup) ============ -->
+  <section id="setup" class="hidden">
+    <div class="panel">
+      <button class="ghost" onclick="backToStart()">← Back to Start</button>
+      <h2 id="setupTitle">The Forest</h2>
+      <div class="mrpaul"><div class="face">MP</div><div id="briefing"></div></div>
+
+      <h3>1. How long is your walk?</h3>
+      <div class="opts" id="optLen">
+        <button class="opt on" data-v="short"><b>Short Walk</b>About 6 minutes</button>
+        <button class="opt" data-v="long"><b>Long Walk</b>About 12 minutes, more to find</button>
+      </div>
+
+      <h3>2. What kind of walk?</h3>
+      <div class="opts" id="optMode">
+        <button class="opt on" data-v="easy"><b>Easy Stroll</b>Just discoveries along the way</button>
+        <button class="opt" data-v="adventure"><b>Adventure</b>Surprises! You decide what to do</button>
+      </div>
+
+      <h3>3. Pick 3 things to bring</h3>
+      <div class="opts six" id="optPack"></div>
+
+      <button class="big" onclick="startWalk()">Start Walking →</button>
+    </div>
+  </section>
+
+  <!-- ============ WALK ============ -->
+  <section id="walk" class="hidden">
+    <div class="stage" id="stage">
+      <div class="view" id="view"><canvas id="cv"></canvas></div>
+      <div class="flash" id="flash"></div>
+      <div class="lookTag" id="lookTag"></div>
+      <div class="hud" id="hud">0:00</div>
+      <div class="spot" id="spot" onclick="openFind()"><small>Tap to look closer</small></div>
+      <div class="bubble"><div class="face">MP</div><div id="say">Let's go! Keep your eyes open.</div></div>
+    </div>
+
+    <div class="looks" id="looks">
+      <button class="look" data-d="left"><span>⬅️</span>Left</button>
+      <button class="look" data-d="ahead"><span>⬆️</span>Ahead</button>
+      <button class="look" data-d="right"><span>➡️</span>Right</button>
+      <button class="look" data-d="up"><span>☁️</span>Up</button>
+      <button class="look" data-d="down"><span>👣</span>Down</button>
+      <button class="look" data-d="behind"><span>🔄</span>Behind</button>
+    </div>
+
+    <div class="progress"><div id="prog"></div></div>
+    <div class="controls">
+      <button class="ghost" id="btnPause" onclick="togglePause()">⏸ Pause</button>
+      <button class="ghost" onclick="stopWalk()">⏹ Stop</button>
+      <button class="ghost" onclick="restartWalk()">↻ Restart</button>
+      <button class="ghost" id="btnFF" onclick="toggleFF()">⏩ 2x</button>
+      <button class="ghost" onclick="skipToFinish()">⏭ Skip to Finish</button>
+      <button class="ghost" onclick="closeWalk()">✕ Close</button>
+      <button class="ghost" onclick="backToStart()">⌂ Back to Start</button>
+      <label class="vol">🔈 <input type="range" id="vol" min="0" max="100" value="40"> 🔊</label>
+    </div>
+    <div class="foundbar" id="foundbar"></div>
+  </section>
+
+  <!-- ============ FINISH ============ -->
+  <section id="finish" class="hidden">
+    <div class="panel">
+      <h2>🏁 Walk Complete!</h2>
+      <div class="mrpaul"><div class="face">MP</div><div id="finishSay"></div></div>
+      <h3>What you found</h3>
+      <div class="grid2" id="foundList"></div>
+      <h3 style="margin-top:14px">What you missed (walk again to find them!)</h3>
+      <div class="grid2" id="missList"></div>
+      <div class="wow" id="finishWow"></div>
+
+      <h3 style="margin-top:16px">Your Walk Report</h3>
+      <div class="report" id="report"></div>
+      <div class="controls" style="margin-top:8px">
+        <button class="ghost" onclick="copyReport()">📋 Copy Report</button>
+        <span id="copied" style="font-size:13px;color:var(--ok);font-weight:800"></span>
+      </div>
+      <p style="font-size:14px;color:var(--muted)">Want another look? Copy your report and paste it into another AI, like
+        <a href="https://chatgpt.com" target="_blank" rel="noopener">ChatGPT</a>,
+        <a href="https://gemini.google.com" target="_blank" rel="noopener">Gemini</a> or
+        <a href="https://claude.ai" target="_blank" rel="noopener">Claude</a>, and ask it to tell you even more.</p>
+
+      <div class="ask">
+        <b>Ask Mr. Paul about anything from your walk</b>
+        <div class="ex">Example: Why do deer raise their white tails?</div>
+        <textarea id="askFinish"></textarea>
+        <button class="ghost" onclick="askMrPaul('askFinish','ansFinish','')">Ask</button>
+        <div class="answer" id="ansFinish"></div>
+      </div>
+
+      <div class="controls" style="margin-top:14px">
+        <button class="big" onclick="restartWalk()">↻ Walk It Again</button>
+        <button class="ghost" onclick="backToStart()">⌂ Back to Start</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="foot">Photos from Wikipedia / Wikimedia Commons, with Google Images (via Serper*) as a backup. Sounds are made right in your browser.<br>*Serper is a paid third-party search service.</div>
+</div>
+
+<!-- ============ DISCOVERY CARD ============ -->
+<div class="modal" id="modal">
+  <div class="card">
+    <div class="photo" id="cPhoto"><span class="credit" id="cCredit"></span></div>
+    <div class="body">
+      <span class="cat" id="cCat"></span>
+      <h2 id="cName"></h2>
+      <div id="cChoice"></div>
+      <div id="cMain">
+        <div class="tabs" id="cTabs">
+          <button class="tab on" data-s="see"><span>👀</span>See</button>
+          <button class="tab" data-s="smell"><span>👃</span>Smell</button>
+          <button class="tab" data-s="hear"><span>👂</span>Hear</button>
+          <button class="tab" data-s="touch"><span>✋</span>Touch</button>
+          <button class="tab" data-s="taste"><span>👅</span>Taste</button>
+        </div>
+        <div class="sense" id="cSense"></div>
+        <button class="ghost playbtn hidden" id="cPlay">▶ Play the sound</button>
+        <div class="learn"><h3>📚 Learn More</h3><div id="cLearn"></div></div>
+        <div class="wow" id="cWow"></div>
+        <div class="ask">
+          <b id="cAskLbl">Ask Mr. Paul</b>
+          <div class="ex" id="cAskEx"></div>
+          <textarea id="askCard"></textarea>
+          <button class="ghost" id="cAskBtn">Ask</button>
+          <div class="answer" id="ansCard"></div>
+        </div>
+      </div>
+      <div style="margin-top:14px"><button class="big" id="cDone" onclick="closeCard()">Keep Walking →</button></div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* =========================================================
+   AN AMAZING WALK — Learn...Wow!
+   ========================================================= */
+
+/* ---------- The 12 walks (Forest is live) ---------- */
+const WALKS = [
+  {id:'forest',  row:'nature', name:'The Forest',        wiki:'Temperate_deciduous_forest', live:true},
+  {id:'canyon',  row:'nature', name:'Grand Canyon',      wiki:'Grand_Canyon'},
+  {id:'beach',   row:'nature', name:'The Beach',         wiki:'Tide_pool'},
+  {id:'amazon',  row:'nature', name:'Amazon River',      wiki:'Amazon_River'},
+  {id:'desert',  row:'nature', name:'The Desert',        wiki:'Sonoran_Desert'},
+  {id:'mountain',row:'nature', name:'Mountain Trail',    wiki:'Rocky_Mountains'},
+  {id:'nyc',     row:'city',   name:'New York City',     wiki:'Times_Square'},
+  {id:'paris',   row:'city',   name:'Champs-Élysées, Paris', wiki:'Arc_de_Triomphe'},
+  {id:'rome',    row:'city',   name:'Rome, Italy',       wiki:'Colosseum'},
+  {id:'venice',  row:'city',   name:'Venice, Italy',     wiki:'Grand_Canal_(Venice)'},
+  {id:'tokyo',   row:'city',   name:'Tokyo',             wiki:'Shibuya_Crossing'},
+  {id:'london',  row:'city',   name:'London',            wiki:'Big_Ben'}
+];
+const BANNER = [['Temperate_deciduous_forest','Forest'],['Grand_Canyon','Grand Canyon'],['Amazon_River','Amazon'],['Sonoran_Desert','Desert'],['Times_Square','New York'],['Colosseum','Rome'],['Grand_Canal_(Venice)','Venice'],['Shibuya_Crossing','Tokyo']];
+
+/* ---------- What you can bring ---------- */
+const PACK = [
+  {id:'water', e:'💧', n:'Water bottle', tip:'Smart! Hikers should drink about every 20 minutes.'},
+  {id:'binos', e:'🔭', n:'Binoculars',   tip:'Great for birds high in the trees.'},
+  {id:'camera',e:'📷', n:'Camera',       tip:'Take pictures, not souvenirs. Leave nature where you find it.'},
+  {id:'rain',  e:'🧥', n:'Rain jacket',  tip:'Forest weather can change fast.'},
+  {id:'snack', e:'🍎', n:'Trail snack',  tip:'Never feed wildlife. It makes animals depend on people.'},
+  {id:'guide', e:'📗', n:'Field guide',  tip:'A field guide is a book that helps you identify plants and animals.'}
+];
+
+/* =========================================================
+   FOREST CONTENT
+   dir: left | right | ahead | up | down | behind
+   type: find | surprise | fork | false
+   short:true = included in the Short Walk
+   branch: 'creek' | 'ridge' = only on that trail
+   ========================================================= */
+const FOREST = {
+  briefing: `Welcome to the forest! This is a <b>temperate forest</b>, which means a forest with four seasons: warm summers, cold winters, and leaves that change color in the fall. Keep your eyes and ears open. I'll call out when to look, and you tap the direction. Ready?`,
+  weather: ['Sunny with a light breeze, 68°F','Cloudy and cool, 58°F','Misty morning, 54°F, clearing later'],
+  events: [
+  { id:'pine', type:'find', short:true, dir:'ahead', cat:'Plant · Tree', emoji:'🌲', name:'Eastern White Pine',
+    wiki:'Pinus_strobus', q:'eastern white pine tree forest',
+    call:'Look ahead! See that giant tree towering over the path?',
+    sound:'wind',
+    senses:{
+      see:'A tall, straight tree with soft, blue-green **needles** (thin leaves that stay green all year). The needles grow in bundles of **five**. Easy trick: W-H-I-T-E has five letters!',
+      smell:'Fresh, sharp and clean. That smell comes from natural oils called **terpenes**, which help protect the tree from insects.',
+      hear:'Listen to the wind "sigh" through the needles. Thin needles make a soft whooshing sound, very different from big rustling leaves.',
+      touch:'The needles are soft and bendy, not prickly like many other pines. Young bark is smooth; old bark is thick, dark and grooved.',
+      taste:'Don\'t taste it. Some evergreen trees, like the **yew**, are poisonous, and they can look similar. Never taste plants in the wild.'
+    },
+    learn:[
+      ['Habitat','Grows across the eastern United States and Canada, from Maine to Georgia and west to the Great Lakes.'],
+      ['How it survives','It is an **evergreen**, meaning it keeps its needles all winter, so it can make food from sunlight whenever it\'s warm enough.'],
+      ['Giant of the East','It\'s the tallest tree in the eastern U.S. Some reach over **150 feet**, about as tall as a 15-story building.'],
+      ['History','In colonial times, the biggest white pines were reserved for the British Navy\'s ship **masts** (the tall poles that hold sails).']
+    ],
+    wow:'Wow...Who Knew? The white pine is the state tree of both Maine and Michigan, and its cones can be up to 8 inches long.'
+  },
+  { id:'deer', type:'find', short:true, dir:'left', cat:'Animal · Mammal', emoji:'🦌', name:'White-tailed Deer',
+    wiki:'White-tailed_deer', q:'white-tailed deer in forest',
+    call:'Hey, look left! Something\'s moving in the ferns…',
+    sound:'snap',
+    senses:{
+      see:'A reddish-brown deer with big ears and a white patch under its tail. When it\'s scared, it lifts its tail like a white **flag** to warn other deer.',
+      smell:'You probably can\'t smell it, but it can smell you! Deer have a powerful sense of smell and often sniff the air before you even see them.',
+      hear:'Listen for a sharp "snort" or a stomp of the hoof. That\'s an alarm signal that says "danger nearby!"',
+      touch:'Don\'t touch. Deer are wild animals. Their summer coat is short and reddish; their winter coat is thicker, grayer and full of hollow hairs that trap heat.',
+      taste:'Not for tasting! But here\'s what deer taste: leaves, twigs, acorns, berries and even mushrooms.'
+    },
+    learn:[
+      ['Habitat','Found in almost every U.S. state. They love the **edge** of the forest, where woods meet fields.'],
+      ['Diet','They are **herbivores**, meaning they eat only plants: leaves, acorns, twigs and grasses.'],
+      ['Superpower','They can run about **30 miles per hour** and leap over an 8-foot fence.'],
+      ['Safety','Never approach a deer, especially a fawn. Its mother is usually close by, just out of sight.']
+    ],
+    wow:'Wow...Who Knew? Male deer grow brand-new antlers every year, then drop them every winter. Antlers are one of the fastest-growing body tissues in nature.'
+  },
+  { id:'fa1', type:'false', short:true, dir:'right', call:'Look right! Did something just move?', reveal:'Nope! Just the wind in the leaves. Good looking, though!' },
+  { id:'woodpecker', type:'find', short:true, dir:'up', cat:'Animal · Bird', emoji:'🐦', name:'Pileated Woodpecker',
+    wiki:'Pileated_woodpecker', q:'pileated woodpecker on tree',
+    call:'Look up! Hear that knocking way up the trunk?',
+    sound:'drum',
+    senses:{
+      see:'A crow-sized black bird with white stripes and a bright red **crest** (the pointy tuft of feathers on its head). Look for big, rectangle-shaped holes in the tree.',
+      smell:'Sniff near the holes and you might smell fresh, damp sawdust, the wood chips the woodpecker has chiseled out.',
+      hear:'Loud, fast drumming, more than 10 hits a second! Woodpeckers drum to claim their territory, like knocking on a door that says "this tree is mine."',
+      touch:'Don\'t touch the bird, but feel the wood chips on the ground below its holes. They\'re rough and splintery.',
+      taste:'No tasting! The woodpecker\'s favorite food is **carpenter ants** hiding inside dead trees.'
+    },
+    learn:[
+      ['Habitat','Lives in big, mature forests across the eastern U.S., Canada and the Pacific Northwest.'],
+      ['Diet','Mostly carpenter ants and beetle larvae, plus berries and nuts.'],
+      ['Superpower','Its long, sticky tongue wraps all the way around the inside of its skull, and spongy bone helps protect its brain from all that pounding.'],
+      ['Nature connection','Its old holes become homes for owls, ducks, bats and other animals. That makes it a forest **"builder."**']
+    ],
+    wow:'Wow...Who Knew? The cartoon character Woody Woodpecker was inspired by a woodpecker very much like this one.'
+  },
+  { id:'fork', type:'fork', short:true, dir:'ahead',
+    call:'Look ahead. See where the path splits? Time to choose!'
+  },
+
+  /* ----- Creek Trail ----- */
+  { id:'moss', type:'find', branch:'creek', dir:'left', cat:'Plant · Moss', emoji:'🟢', name:'Forest Moss',
+    wiki:'Moss', q:'green moss on rocks forest',
+    call:'Look left, on those rocks by the creek. See the green carpet?',
+    sound:'water',
+    senses:{
+      see:'A thick, soft, bright-green carpet covering rocks and logs. Look closely and you\'ll see tiny leaves, smaller than an eyelash.',
+      smell:'Earthy and damp, like the forest after rain.',
+      hear:'Moss is silent, but it can soak up sound. That\'s part of why the forest feels so quiet.',
+      touch:'Soft and squishy like a sponge, and usually damp. Gently press it and you might squeeze out water.',
+      taste:'Don\'t taste it. Moss can hold dirt, germs and tiny creatures.'
+    },
+    learn:[
+      ['Habitat','Grows in shady, damp places all over the world, even in Antarctica.'],
+      ['How it survives','Moss has no roots, flowers or seeds. It drinks water right through its leaves and spreads with tiny **spores** (like seeds, but much smaller).'],
+      ['Superpower','Some mosses can hold up to **20 times** their own weight in water.'],
+      ['Myth buster','"Moss grows only on the north side of trees" is not reliable. It grows wherever it\'s shady and damp.']
+    ],
+    wow:'Wow...Who Knew? Mosses are some of the oldest land plants on Earth. They were here more than 400 million years ago, before dinosaurs.'
+  },
+  { id:'quartz', type:'find', branch:'creek', short:true, dir:'down', cat:'Rock · Mineral', emoji:'💎', name:'Quartz in the Creek',
+    wiki:'Quartz', q:'quartz pebble in creek',
+    call:'Look down, into the water. Something\'s sparkling in the creek bed!',
+    sound:'water',
+    senses:{
+      see:'A white or clear, glassy pebble that sparkles in the sunlight. Water has tumbled it smooth and round.',
+      smell:'No smell, but rub two quartz pebbles together hard in the dark and they can actually glow! It\'s called **triboluminescence** (light made by rubbing).',
+      hear:'Click two quartz stones together and they make a high, sharp "tink."',
+      touch:'Hard, smooth and cool. Quartz is a **7** on the hardness scale, hard enough to scratch glass.',
+      taste:'Not for tasting. Rocks can carry germs from the water.'
+    },
+    learn:[
+      ['How it formed','Most quartz forms deep underground as hot, melted rock cools slowly. That kind of rock is called **igneous** (born from fire).'],
+      ['Made of','Just two ingredients: **silicon** and **oxygen**, the same stuff that makes up most sand.'],
+      ['Gem spotting','Purple quartz is **amethyst**, pink is **rose quartz**, and yellow is **citrine**. All are quartz!'],
+      ['Everyday use','Tiny quartz crystals keep time in watches and clocks. They vibrate at a perfectly steady speed.']
+    ],
+    wow:'Wow...Who Knew? Quartz is one of the most common minerals on Earth. Many beaches are mostly quartz sand.'
+  },
+  { id:'turtle', type:'find', branch:'creek', dir:'down', cat:'Reptile', emoji:'🐢', name:'Eastern Box Turtle',
+    wiki:'Eastern_box_turtle', q:'eastern box turtle forest floor',
+    call:'Look down, near your feet. Careful, don\'t step on it!',
+    sound:'leaves',
+    senses:{
+      see:'A small turtle with a high, domed shell covered in yellow and orange patterns. Males often have red eyes; females usually have brown eyes.',
+      smell:'Nothing special. Turtles are very clean animals.',
+      hear:'Quiet! You might hear a soft hiss when it pulls inside its shell.',
+      touch:'Best not to pick it up. Its shell is hard and bumpy, like armor made of bone.',
+      taste:'No tasting! Box turtles eat worms, snails, berries and even mushrooms.'
+    },
+    learn:[
+      ['Habitat','Forests and meadows of the eastern U.S. Each turtle stays in a small home area its whole life.'],
+      ['What is a reptile?','A **reptile** has scales and is **cold-blooded**, meaning its body heat comes from the sun, not from inside.'],
+      ['Superpower','A hinge on the bottom shell lets it close up completely, like a box. That\'s how it got its name.'],
+      ['Safety','If you see one crossing a road, move it to the side it was heading toward. Never take it home.']
+    ],
+    wow:'Wow...Who Knew? Box turtles can live more than 50 years, and some have lived past 100.'
+  },
+
+  /* ----- Ridge Trail ----- */
+  { id:'wall', type:'find', branch:'ridge', short:true, dir:'left', cat:'History', emoji:'🧱', name:'Old Stone Wall',
+    wiki:'Stone_wall', q:'old stone wall in new england forest',
+    call:'Look left. A stone wall… in the middle of the woods?',
+    sound:'wind',
+    senses:{
+      see:'A long, low wall of stacked rocks, covered in moss, snaking through the trees. No cement, just stones carefully fit together.',
+      smell:'Cool, damp stone and earthy moss.',
+      hear:'Listen for chipmunks. They love to live and hide in the cracks of old stone walls.',
+      touch:'Rough, cold and solid. Some stones weigh more than a person.',
+      taste:'Not for tasting!'
+    },
+    learn:[
+      ['The mystery','Long ago, this forest was a **farm**. Farmers pulled rocks out of their fields and stacked them along the edges.'],
+      ['Where the rocks came from','**Glaciers** (giant sheets of ice) dropped these rocks thousands of years ago. Each winter, freezing ground pushed more stones up to the surface.'],
+      ['Why it\'s in the woods','When many farmers moved west in the 1800s, trees slowly grew back over the fields, and the walls stayed.'],
+      ['Nature connection','Today these walls are homes for chipmunks, snakes and salamanders.']
+    ],
+    wow:'Wow...Who Knew? Experts estimate that New England once had more than 200,000 miles of stone walls. That\'s enough to stretch around Earth about 8 times.'
+  },
+  { id:'hawk', type:'find', branch:'ridge', dir:'up', cat:'Animal · Bird', emoji:'🦅', name:'Red-tailed Hawk',
+    wiki:'Red-tailed_hawk', q:'red-tailed hawk soaring',
+    call:'Look up, way up! Something\'s circling over the ridge.',
+    sound:'screech',
+    senses:{
+      see:'A big hawk soaring in slow circles, with wide wings and a rusty-red tail. It barely flaps. It rides rising warm air called **thermals**.',
+      smell:'Hawks don\'t rely on smell. They hunt with their incredible eyesight.',
+      hear:'A raspy scream: "kee-eeee-arr!" Movies often use this sound when they show an eagle, because it sounds more dramatic.',
+      touch:'Never touch a hawk. Its sharp, curved claws are called **talons**.',
+      taste:'No tasting! Hawks eat mice, squirrels, rabbits and snakes.'
+    },
+    learn:[
+      ['Habitat','One of the most common hawks in North America: forests, fields, deserts and even along highways.'],
+      ['Diet','A **predator**, an animal that hunts other animals. Mostly small **rodents** like mice and voles.'],
+      ['Superpower','Its eyesight is several times sharper than ours. It can spot a mouse from high in the sky.'],
+      ['Nature connection','By eating rodents, hawks help keep the forest in balance.']
+    ],
+    wow:'Wow...Who Knew? That "eagle scream" you hear in movies is almost always a red-tailed hawk. Real bald eagles sound more like squeaky giggles.'
+  },
+  { id:'oak', type:'find', branch:'ridge', dir:'right', cat:'Plant · Tree', emoji:'🌳', name:'Oak Tree',
+    wiki:'Quercus_alba', q:'white oak tree forest acorns',
+    call:'Look right. See that wide tree with acorns all around it?',
+    sound:'leaves',
+    senses:{
+      see:'A huge tree with rough gray bark, wavy-edged leaves and acorns scattered on the ground.',
+      smell:'Woody and nutty, especially where acorns are crunched underfoot.',
+      hear:'"Pop… pop…" Acorns dropping and bouncing off branches, especially in the fall.',
+      touch:'The bark is rough and deeply grooved. Acorns are smooth with a bumpy little "cap."',
+      taste:'Don\'t eat raw acorns. They\'re full of bitter **tannins**, natural chemicals that can upset your stomach.'
+    },
+    learn:[
+      ['Habitat','Oaks grow across North America, Europe and Asia. There are hundreds of kinds.'],
+      ['How it survives','Some years, oaks make a giant crop of acorns called a **mast year**, more than animals can eat, so some acorns survive to become trees.'],
+      ['Superpower','A single oak can support **hundreds** of kinds of caterpillars, which feed birds, which feed hawks. It\'s a food-chain powerhouse.'],
+      ['Nature connection','Squirrels bury acorns and forget some, which helps plant new oak trees.']
+    ],
+    wow:'Wow...Who Knew? A big oak can drop around 10,000 acorns in a single mast year.'
+  },
+
+  /* ----- Shared trail again ----- */
+  { id:'storm', type:'surprise', short:true, dir:'up', cat:'Weather', emoji:'⛈️', name:'Thunderstorm!',
+    wiki:'Thunderstorm', q:'thunderstorm lightning over forest',
+    call:'Look up! Those clouds are getting dark… was that thunder?',
+    easyCall:'Look up! Dark clouds are rolling by in the distance. Let\'s learn about storms.',
+    sound:'thunder', storm:true,
+    choice:{
+      q:'Lightning flashes. Thunder booms 10 seconds later. What do you do?',
+      options:[
+        {t:'Hide under the tallest tree I can find', ok:false, why:'Tall, lone trees attract lightning. That\'s one of the most dangerous places to stand.'},
+        {t:'Head down off the high ground and back toward the car or trailhead, away from tall lone trees and the creek', ok:true, why:'Yes! A building or a hard-topped car is safest. Until you get there, stay low, away from tall lone trees, open ridges and water.'},
+        {t:'Keep walking and finish the trail first', ok:false, why:'"When thunder roars, go indoors." If you can hear thunder, you\'re close enough to be struck.'}
+      ]
+    },
+    senses:{
+      see:'Dark, towering clouds called **cumulonimbus** (giant storm clouds), and bright flashes of lightning.',
+      smell:'A sharp, clean smell before the storm, called **ozone**. After rain, the earthy smell is called **petrichor** (pet-ri-kor).',
+      hear:'Thunder! Count the seconds between the flash and the boom, then divide by 5. That\'s how many miles away the lightning is.',
+      touch:'Cool wind and big raindrops. The air suddenly gets colder as the storm arrives.',
+      taste:'Rain tastes like plain water, but never drink from puddles or streams without filtering.'
+    },
+    learn:[
+      ['What is lightning?','A giant spark of electricity between clouds and the ground. It\'s about **5 times hotter** than the surface of the sun.'],
+      ['What is thunder?','Lightning heats the air so fast it explodes outward with a BOOM. That\'s thunder.'],
+      ['The 30-30 rule','If thunder comes less than 30 seconds after the flash, take shelter. Wait **30 minutes** after the last thunder before going back out.'],
+      ['Safety','Safest: a building or a car with a metal roof. Avoid ridges, lone trees, water and open fields.']
+    ],
+    wow:'Wow...Who Knew? Lightning strikes Earth about 100 times every second.'
+  },
+  { id:'ivy', type:'find', short:true, dir:'right', cat:'Plant · Warning', emoji:'🍃', name:'Poison Ivy',
+    wiki:'Toxicodendron_radicans', q:'poison ivy leaves of three',
+    call:'Look right, by the path. Don\'t touch! See those shiny leaves?',
+    sound:'leaves',
+    senses:{
+      see:'Groups of **three** leaves, often shiny, sometimes with reddish stems. It can grow as a small plant, a bush or a hairy vine climbing a tree.',
+      smell:'No smell, which is why it\'s sneaky!',
+      hear:'Silent, but remember the rhyme: "Leaves of three, let it be!"',
+      touch:'DON\'T touch it. The plant has an oil called **urushiol** (you-ROO-shee-ol) that gives most people an itchy, blistery rash.',
+      taste:'Never! And never burn poison ivy. Breathing the smoke can be dangerous for your lungs.'
+    },
+    learn:[
+      ['Habitat','Grows in almost every U.S. state, along trails, fences and forest edges.'],
+      ['Why it itches','Your body\'s defense system mistakes the oil for an invader and overreacts. That reaction is an **allergy**.'],
+      ['Sneaky fact','The oil can stay on shoes, clothes and dog fur and still cause a rash much later. Wash anything that touched it.'],
+      ['Nature connection','Birds and deer can eat poison ivy berries and leaves without any problem.']
+    ],
+    wow:'Wow...Who Knew? About 3 out of 4 people are allergic to poison ivy, but almost no animals are.'
+  },
+  { id:'snake', type:'find', dir:'left', cat:'Reptile', emoji:'🐍', name:'Garter Snake',
+    wiki:'Common_garter_snake', q:'garter snake in grass',
+    call:'Look left, in the leaves. Something long just slithered by!',
+    sound:'leaves',
+    senses:{
+      see:'A thin snake with long yellow stripes running down its back. It\'s usually 2 to 3 feet long.',
+      smell:'If you grab one, it releases a stinky, musky smell to make you let go. Best to just watch!',
+      hear:'Listen for a quick rustle in dry leaves, then nothing. Snakes have no outer ears; they "hear" vibrations through the ground.',
+      touch:'Snakes are not slimy! Their scales are dry and smooth. But it\'s best not to handle wild snakes.',
+      taste:'No tasting! Garter snakes eat worms, frogs, slugs and small fish.'
+    },
+    learn:[
+      ['Habitat','One of the most common snakes in North America: forests, fields, wetlands and backyards.'],
+      ['What is a reptile?','A **reptile** has dry scales and is **cold-blooded**. That\'s why snakes bask in the sun to warm up.'],
+      ['Superpower','A snake flicks its tongue to "smell" the air, collecting scents and bringing them to a special spot in its mouth.'],
+      ['Safety','Garter snakes are harmless to people, but never pick up a snake you can\'t identify.']
+    ],
+    wow:'Wow...Who Knew? Garter snakes don\'t lay eggs. Most give birth to live babies, sometimes more than 20 at once.'
+  },
+  { id:'tracks', type:'find', short:true, dir:'down', cat:'Animal · Clue', emoji:'🐾', name:'Raccoon Tracks',
+    wiki:'Raccoon', q:'raccoon tracks in mud',
+    call:'Look down at your feet! Fresh tracks in the mud. Whose are they?',
+    sound:'water',
+    senses:{
+      see:'Little footprints with five long fingers. They look like tiny human handprints! They belong to a **raccoon**.',
+      smell:'Muddy and earthy. Raccoons come to wet spots looking for food.',
+      hear:'Raccoons are mostly **nocturnal** (active at night), so you\'d hear chattering and rustling after dark.',
+      touch:'Don\'t touch the tracks; look closely instead. Raccoon paws are super sensitive, almost like our fingertips.',
+      taste:'Nope! Raccoons will eat almost anything: crayfish, frogs, berries, nuts and even garbage.'
+    },
+    learn:[
+      ['Habitat','Forests, creeks and even cities across North America.'],
+      ['Diet','An **omnivore**, an animal that eats both plants and animals.'],
+      ['Superpower','Their front paws are so sensitive they can "see" food just by touching it underwater.'],
+      ['Tracking tip','Animal footprints are called **tracks**. Learning tracks lets you know who visited, even when you never see the animal.']
+    ],
+    wow:'Wow...Who Knew? Raccoons can remember how to solve puzzles for up to three years.'
+  },
+  { id:'mush', type:'find', dir:'right', cat:'Fungus', emoji:'🍄', name:'Turkey Tail Mushroom',
+    wiki:'Trametes_versicolor', q:'turkey tail mushroom on log',
+    call:'Look right, on that fallen log. See the colorful stripes?',
+    sound:'leaves',
+    senses:{
+      see:'Thin, fan-shaped mushrooms with bands of brown, tan, orange and blue, just like a turkey\'s tail feathers.',
+      smell:'Earthy and woody, like an old log.',
+      hear:'Silent, but they\'re busy! They\'re slowly breaking the log down.',
+      touch:'Thin, leathery and a little fuzzy on top, like velvet.',
+      taste:'NEVER eat wild mushrooms unless an expert says they\'re safe. Some deadly mushrooms look like harmless ones.'
+    },
+    learn:[
+      ['What is it?','A **fungus**. Fungi aren\'t plants or animals. They\'re their own kingdom of life.'],
+      ['Nature\'s recycler','It\'s a **decomposer**, meaning it breaks down dead wood and turns it back into soil for new plants.'],
+      ['Hidden network','The part you see is only the "fruit." Under the bark is a web of tiny threads called **mycelium**.'],
+      ['Surprise','Fungi are actually more closely related to animals than to plants!']
+    ],
+    wow:'Wow...Who Knew? One of the largest living things on Earth is a fungus in Oregon. It spreads underground across more than 3 square miles.'
+  },
+  { id:'fa2', type:'false', dir:'behind', call:'Look behind you! Hear that rustle?', reveal:'Just a chipmunk scurrying off. False alarm! Stay alert…' },
+  { id:'bear', type:'surprise', short:true, dir:'behind', cat:'Animal · Mammal', emoji:'🐻', name:'Black Bear!',
+    wiki:'American_black_bear', q:'american black bear in forest',
+    call:'Psst… look behind you. Slowly. Very slowly…',
+    easyCall:'Look behind you! Way off in the distance, a black bear is crossing the trail. Let\'s watch from far away.',
+    sound:'growl',
+    choice:{
+      q:'A black bear is about 40 feet behind you and it\'s looking right at you. What do you do?',
+      options:[
+        {t:'Run as fast as I can', ok:false, why:'Never run! Running can make a bear chase you, and bears can run about 35 miles per hour, far faster than any person.'},
+        {t:'Stand tall, talk calmly, and slowly back away without turning my back', ok:true, why:'Exactly right! Let the bear know you\'re a human, not prey. Make yourself look big, speak in a calm, firm voice, and give it space.'},
+        {t:'Climb the nearest tree', ok:false, why:'Black bears are excellent climbers. A tree won\'t keep you safe.'}
+      ]
+    },
+    senses:{
+      see:'A big, round-eared bear. Despite the name, black bears can also be brown, cinnamon or even blond.',
+      smell:'A bear\'s nose is amazing. It can smell food from more than a mile away. That\'s why campers lock up their snacks.',
+      hear:'A huffing "woof" or jaw-popping sound means the bear is nervous. Give it more space.',
+      touch:'Absolutely not! Keep at least 100 yards away (about a football field) whenever you can.',
+      taste:'No tasting! Bears are **omnivores**. They mostly eat berries, nuts, plants and insects.'
+    },
+    learn:[
+      ['Habitat','Forests across North America, from Florida to Alaska. They are the most common bear in North America.'],
+      ['Diet','Mostly plants. In the fall they eat and eat to build fat for winter.'],
+      ['Superpower','In winter they rest in a den for months without eating. This deep sleep is called **hibernation**.'],
+      ['Safety','Never get between a mother bear and her cubs. If a black bear attacks, fight back. Don\'t play dead.']
+    ],
+    wow:'Wow...Who Knew? The teddy bear is named after President Teddy Roosevelt, who refused to shoot a bear on a 1902 hunting trip.'
+  }
+  ]
+};
+
+/* =========================================================
+   STATE
+   ========================================================= */
+const S = {
+  walk:null, len:'short', mode:'easy', pack:[], weather:'',
+  events:[], t:0, dur:360, speed:1, paused:false, running:false,
+  idx:0, active:null, looking:'ahead', branch:null,
+  found:[], missed:[], choices:{}, dist:0, cardOpen:false, imgs:{}
+};
+const $ = id => document.getElementById(id);
+const md = s => String(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
+const show = id => ['menu','setup','walk','finish'].forEach(x=>$(x).classList.toggle('hidden',x!==id));
+
+/* =========================================================
+   PHOTOS: Wikipedia first, Serper backup, emoji fallback
+   ========================================================= */
+async function wikiImg(title){
+  try{
+    const r = await fetch('https://en.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(title));
+    if(!r.ok) return null;
+    const d = await r.json();
+    const src = (d.originalimage && d.originalimage.source) || (d.thumbnail && d.thumbnail.source);
+    return src ? {url:src, credit:'Photo: Wikipedia'} : null;
+  }catch(e){ return null; }
+}
+async function serperImg(q){
+  try{
+    const r = await fetch('/api/serper?q='+encodeURIComponent(q));
+    if(!r.ok) return null;
+    const d = await r.json();
+    return d.url ? {url:d.url, credit:'Photo: '+(d.source||'Google Images')} : null;
+  }catch(e){ return null; }
+}
+async function getImg(ev){
+  if(S.imgs[ev.id] !== undefined) return S.imgs[ev.id];
+  let img = await wikiImg(ev.wiki);
+  if(!img && ev.q) img = await serperImg(ev.q);
+  S.imgs[ev.id] = img || null;
+  return S.imgs[ev.id];
+}
+
+/* =========================================================
+   MENU
+   ========================================================= */
+function buildMenu(){
+  const b = $('banner');
+  b.innerHTML = BANNER.map(([t,l])=>`<div data-w="${t}"><span>${l}</span></div>`).join('');
+  b.querySelectorAll('div').forEach(async d=>{ const i = await wikiImg(d.dataset.w); if(i) d.style.backgroundImage=`url("${i.url}")`; });
+
+  ['nature','city'].forEach(row=>{
+    const box = $(row==='nature'?'tilesNature':'tilesCity');
+    box.innerHTML = WALKS.filter(w=>w.row===row).map(w=>`
+      <button class="tile ${w.live?'live':''}" ${w.live?'':'disabled'} data-id="${w.id}">
+        <div class="ph" data-w="${w.wiki}"></div>
+        <div class="nm">${w.name}</div>
+        <span class="soon">${w.live?'Walk now':'Coming soon'}</span>
+      </button>`).join('');
+    box.querySelectorAll('.tile').forEach(t=>{ if(!t.disabled) t.onclick=()=>openSetup(t.dataset.id); });
+    box.querySelectorAll('.ph').forEach(async p=>{ const i = await wikiImg(p.dataset.w); if(i) p.style.backgroundImage=`url("${i.url}")`; });
+  });
+}
+
+/* =========================================================
+   START (setup)
+   ========================================================= */
+function openSetup(id){
+  S.walk = WALKS.find(w=>w.id===id);
+  S.weather = FOREST.weather[Math.floor(Math.random()*FOREST.weather.length)];
+  $('setupTitle').textContent = S.walk.name;
+  $('briefing').innerHTML = FOREST.briefing + `<br><br><b>Today's weather:</b> ${S.weather}.`;
+  S.pack = [];
+  $('optPack').innerHTML = PACK.map(p=>`<button class="opt" data-v="${p.id}"><b>${p.e} ${p.n}</b></button>`).join('');
+  $('optPack').querySelectorAll('.opt').forEach(o=>o.onclick=()=>{
+    const v=o.dataset.v;
+    if(S.pack.includes(v)){ S.pack=S.pack.filter(x=>x!==v); o.classList.remove('on'); }
+    else if(S.pack.length<3){ S.pack.push(v); o.classList.add('on'); }
+  });
+  show('setup'); window.scrollTo(0,0);
+}
+function wireOpts(boxId,key){
+  $(boxId).querySelectorAll('.opt').forEach(o=>o.onclick=()=>{
+    $(boxId).querySelectorAll('.opt').forEach(x=>x.classList.remove('on'));
+    o.classList.add('on'); S[key]=o.dataset.v;
+  });
+}
+
+/* =========================================================
+   WALK
+   ========================================================= */
+function buildEvents(){
+  let list = FOREST.events.filter(e=> S.len==='long' ? true : e.short);
+  return list; // branch filtering happens live, after the fork
+}
+function startWalk(){
+  Sound.init();
+  S.events = buildEvents();
+  S.dur = S.len==='long' ? 720 : 360;
+  S.t=0; S.idx=0; S.active=null; S.branch=null; S.found=[]; S.missed=[]; S.choices={};
+  S.paused=false; S.speed=1; S.running=true; S.cardOpen=false; S.dist=0;
+  $('btnFF').classList.remove('on'); $('btnPause').textContent='⏸ Pause';
+  setLook('ahead'); hideSpot(); clearGlow();
+  say(`Here we go! ${S.pack.length?'You packed: '+S.pack.map(p=>PACK.find(x=>x.id===p).e).join(' ')+'. ':''}Listen for my calls, then tap the direction to look.`);
+  S.events.forEach(e=>{ if(e.wiki) getImg(e); });
+  renderFoundBar();
+  show('walk'); window.scrollTo(0,0);
+  resize();
+}
+function liveEvents(){ return S.events.filter(e=>!e.branch || e.branch===S.branch); }
+function eventTime(i){ const n = S.events.filter(e=>!e.branch||e.branch==='creek').length; return S.dur*(i+0.6)/(n+0.4); }
+
+function say(t){ $('say').innerHTML = md(t); }
+function clearGlow(){ document.querySelectorAll('.look').forEach(b=>b.classList.remove('glow')); }
+function setLook(d){
+  S.looking=d;
+  const v=$('view'); v.className='view'+(d==='ahead'?'':' '+d);
+  const tag=$('lookTag');
+  if(d==='ahead'){ tag.style.display='none'; } else { tag.style.display='block'; tag.textContent='Looking '+(d==='behind'?'behind you':d); }
+}
+function hideSpot(){ const s=$('spot'); s.style.display='none'; }
+function showSpot(ev){
+  const s=$('spot'); const img=S.imgs[ev.id];
+  s.style.left=s.style.right=s.style.top=s.style.bottom=''; s.style.transform='';
+  const pos = {left:{left:'8%',top:'28%'}, right:{right:'8%',top:'28%'}, up:{left:'50%',top:'8%',tx:true},
+               down:{left:'50%',bottom:'90px',tx:true}, ahead:{left:'50%',top:'22%',tx:true}, behind:{left:'50%',top:'24%',tx:true}}[ev.dir];
+  Object.keys(pos).forEach(k=>{ if(k!=='tx') s.style[k]=pos[k]; });
+  if(pos.tx) s.style.transform='translateX(-50%)';
+  s.style.backgroundImage = img ? `url("${img.url}")` : 'none';
+  s.innerHTML = (img?'':ev.emoji) + '<small>Tap to look closer</small>';
+  s.style.display='flex';
+}
+
+function triggerEvent(ev){
+  S.active = {ev, start:S.t, looked:false};
+  let line = ev.call;
+  if(ev.type==='surprise' && S.mode==='easy' && ev.easyCall) line = ev.easyCall;
+  say(line);
+  document.querySelector(`.look[data-d="${ev.dir}"]`).classList.add('glow');
+  Sound.ping();
+}
+function onLook(d){
+  if(!S.running) return;
+  setLook(d);
+  if(!S.active){ setTimeout(()=>{ if(!S.active && S.looking===d) setLook('ahead'); }, 1400); return; }
+  const ev = S.active.ev;
+  if(d!==ev.dir){ say('Nothing over here… try another direction!'); setTimeout(()=>{ if(S.active) say(ev.call); },1200); return; }
+  clearGlow();
+  if(ev.type==='false'){ say(ev.reveal || 'False alarm!'); S.active=null; setTimeout(()=>setLook('ahead'),1500); return; }
+  S.active.looked=true;
+  if(ev.type==='fork'){ openFork(); return; }
+  say('You stop to look. Tap the circle to look closer!');
+  if(ev.storm && S.mode==='adventure') Sound.thunder();
+  showSpot(ev);
+}
+
+/* ---------- main loop ---------- */
+let last=performance.now();
+function loop(now){
+  const dt=Math.min(0.1,(now-last)/1000); last=now;
+  if(S.running && !S.paused && !S.cardOpen){
+    const walking = !(S.active && S.active.looked);
+    if(walking){ S.dist += dt*60*S.speed; }
+    S.t += dt*S.speed;
+    const evs = liveEvents();
+    if(S.active && !S.active.looked){
+      const win = S.active.ev.type==='false' ? 8 : 14;
+      if(S.t - S.active.start > win){
+        const ev=S.active.ev; clearGlow();
+        if(ev.storm) S.stormOn=false;
+        if(ev.type==='find' || ev.type==='surprise'){ S.missed.push(ev.id); say(`Missed it! Keep your eyes open, there's more ahead.`); }
+        else if(ev.type==='fork'){ S.branch = Math.random()<.5?'creek':'ridge'; say(`You kept walking and ended up on the ${S.branch==='creek'?'Creek':'Ridge'} Trail.`); }
+        else { say('Keep walking…'); }
+        S.active=null;
+      }
+    }
+    if(!S.active && S.idx < evs.length && S.t >= eventTime(S.idx)){
+      const ev = evs[S.idx]; S.idx++;
+      if(ev.type==='surprise' && ev.storm && S.mode==='adventure') S.stormOn=true;
+      triggerEvent(ev);
+    }
+    if(S.t >= S.dur && !S.active){ finishWalk(); }
+    const m=Math.floor(Math.max(0,S.dur-S.t)/60), s=Math.floor(Math.max(0,S.dur-S.t)%60);
+    $('hud').textContent = `${m}:${String(s).padStart(2,'0')} left`;
+    $('prog').style.width = Math.min(100,S.t/S.dur*100)+'%';
+    Sound.step(walking, dt*S.speed);
+  }
+  draw(now);
+  requestAnimationFrame(loop);
+}
+
+/* ---------- controls ---------- */
+function togglePause(){ S.paused=!S.paused; $('btnPause').textContent=S.paused?'▶ Resume':'⏸ Pause'; if(S.paused) say('Paused. Take a breath of fresh air!'); }
+function toggleFF(){ S.speed = S.speed===1?2:1; $('btnFF').classList.toggle('on',S.speed===2); }
+function stopWalk(){ S.running=false; Sound.stopAll(); clearGlow(); hideSpot(); say('Walk stopped. Tap Restart to start over, or Skip to Finish to see what you found.'); }
+function restartWalk(){ closeCardSilent(); startWalk(); }
+function skipToFinish(){ closeCardSilent(); finishWalk(); }
+function closeWalk(){ closeCardSilent(); S.running=false; Sound.stopAll(); show('setup'); }
+function backToStart(){ closeCardSilent(); S.running=false; Sound.stopAll(); show('menu'); window.scrollTo(0,0); }
+
+/* =========================================================
+   DISCOVERY CARD
+   ========================================================= */
+let cardEv=null;
+async function openFind(){
+  if(!S.active) return;
+  const ev=S.active.ev; cardEv=ev;
+  hideSpot(); S.cardOpen=true;
+  const img = await getImg(ev);
+  const ph=$('cPhoto'); ph.style.backgroundImage = img?`url("${img.url}")`:'none';
+  Array.from(ph.childNodes).forEach(n=>{ if(n.nodeType===3) n.remove(); });
+  if(!img) ph.insertBefore(document.createTextNode(ev.emoji), ph.firstChild);
+  $('cCredit').textContent = img?img.credit:'';
+  $('cCredit').style.display = img?'block':'none';
+  $('cCat').textContent = ev.cat; $('cName').textContent = ev.name;
+  $('ansCard').textContent=''; $('askCard').value='';
+  $('cAskLbl').textContent = `Ask Mr. Paul about the ${ev.name.replace('!','')}`;
+  $('cAskEx').textContent = 'Example: How big does it get? Where does it go in winter?';
+  $('cAskBtn').onclick=()=>askMrPaul('askCard','ansCard',ev.name);
+  $('cDone').textContent='Keep Walking →';
+
+  if(ev.type==='surprise' && S.mode==='adventure' && ev.choice){
+    $('cMain').classList.add('hidden'); $('cDone').classList.add('hidden');
+    $('cChoice').innerHTML = `<div class="mrpaul"><div class="face">MP</div><div><b>What do you do?</b><br>${md(ev.choice.q)}</div></div>
+      <div class="choice">${ev.choice.options.map((o,i)=>`<button data-i="${i}">${o.t}</button>`).join('')}</div><div id="verdict"></div>`;
+    $('cChoice').querySelectorAll('.choice button').forEach(b=>b.onclick=()=>pickChoice(ev,+b.dataset.i));
+  } else {
+    $('cChoice').innerHTML=''; $('cMain').classList.remove('hidden'); $('cDone').classList.remove('hidden');
+  }
+  fillCard(ev);
+  $('modal').style.display='flex'; $('modal').scrollTop=0;
+  if(!S.found.includes(ev.id)) S.found.push(ev.id);
+  renderFoundBar();
+}
+function pickChoice(ev,i){
+  const o=ev.choice.options[i];
+  if(S.choices[ev.id]===undefined) S.choices[ev.id]=o.ok;
+  $('cChoice').querySelectorAll('.choice button').forEach((b,j)=>{
+    b.disabled=true; if(ev.choice.options[j].ok) b.classList.add('right'); else if(j===i) b.classList.add('wrong');
+  });
+  $('verdict').innerHTML = `<div class="verdict ${o.ok?'good':'bad'}"><b>${o.ok?'Smart move!':'Uh-oh!'}</b> ${md(o.why)}</div>`;
+  if(!o.ok){ const right=ev.choice.options.find(x=>x.ok); $('verdict').innerHTML += `<div class="verdict good"><b>The safe choice:</b> ${md(right.t)}. ${md(right.why.replace(/^(Yes!|Exactly right!)\s*/,''))}</div>`; }
+  $('cMain').classList.remove('hidden'); $('cDone').classList.remove('hidden');
+}
+function fillCard(ev){
+  const tabs=$('cTabs').querySelectorAll('.tab');
+  const pick = s=>{
+    tabs.forEach(t=>t.classList.toggle('on',t.dataset.s===s));
+    $('cSense').innerHTML = md(ev.senses[s]);
+    $('cPlay').classList.toggle('hidden', s!=='hear' || !ev.sound);
+  };
+  tabs.forEach(t=>t.onclick=()=>pick(t.dataset.s));
+  $('cPlay').onclick=()=>Sound.play(ev.sound);
+  pick('see');
+  $('cLearn').innerHTML = ev.learn.map(([l,t])=>`<div class="lrow"><span class="lb">${l}</span>${md(t)}</div>`).join('');
+  $('cWow').innerHTML = md(ev.wow);
+}
+function closeCard(){
+  $('modal').style.display='none'; S.cardOpen=false;
+  if(cardEv && cardEv.storm) S.stormOn=false;
+  S.active=null; cardEv=null; setLook('ahead');
+  say(['Let\'s keep walking…','On we go! What\'s next?','Keep those eyes open…'][Math.floor(Math.random()*3)]);
+}
+function closeCardSilent(){ $('modal').style.display='none'; S.cardOpen=false; S.stormOn=false; cardEv=null; }
+
+/* ---------- fork ---------- */
+function openFork(){
+  S.cardOpen=true; cardEv=null;
+  const ph=$('cPhoto'); ph.style.backgroundImage='none';
+  Array.from(ph.childNodes).forEach(n=>{ if(n.nodeType===3) n.remove(); }); ph.insertBefore(document.createTextNode('🪧'), ph.firstChild);
+  $('cCredit').style.display='none';
+  $('cCat').textContent='Choose Your Path'; $('cName').textContent='The Path Splits!';
+  $('cMain').classList.add('hidden'); $('cDone').classList.add('hidden');
+  $('cChoice').innerHTML = `<div class="mrpaul"><div class="face">MP</div><div>Two trails. Different things to discover on each. Walk again later to explore the other one!</div></div>
+    <div class="choice">
+      <button onclick="pickBranch('creek')"><b>💧 Creek Trail</b><br>Down by the water: rocks, moss and creatures that love it wet.</button>
+      <button onclick="pickBranch('ridge')"><b>⛰️ Ridge Trail</b><br>Up high: big trees, soaring birds and a mystery from long ago.</button>
+    </div>`;
+  $('modal').style.display='flex';
+}
+function pickBranch(b){
+  S.branch=b; $('modal').style.display='none'; S.cardOpen=false; S.active=null; setLook('ahead');
+  say(b==='creek'?'The Creek Trail it is! Listen to that water…':'The Ridge Trail! Let\'s climb. Great views up here…');
+}
+
+/* ---------- found bar ---------- */
+function renderFoundBar(){
+  const evs = FOREST.events.filter(e=>S.found.includes(e.id));
+  $('foundbar').innerHTML = evs.length ? '<b style="font-size:13px;color:var(--muted)">Found:</b> '+evs.map(e=>`<span class="chip">${e.emoji} ${e.name.replace('!','')}</span>`).join('') : '';
+}
+
+/* =========================================================
+   FINISH
+   ========================================================= */
+function finishWalk(){
+  S.running=false; Sound.stopAll(); clearGlow(); hideSpot();
+  const all = liveEvents().filter(e=>e.type==='find'||e.type==='surprise');
+  const found = all.filter(e=>S.found.includes(e.id));
+  const missed = all.filter(e=>!S.found.includes(e.id));
+  const row = (e,miss)=>`<div class="fitem ${miss?'miss':''}"><div class="th" ${S.imgs[e.id]?`style="background-image:url('${S.imgs[e.id].url}')"`:''}>${S.imgs[e.id]?'':e.emoji}</div>
+     <div><b>${e.name.replace('!','')}</b><br><span style="font-size:13px;color:var(--muted)">${e.cat}${miss?' · Look '+(e.dir==='behind'?'behind you':e.dir)+' next time':''}</span></div></div>`;
+  $('foundList').innerHTML = found.length?found.map(e=>row(e,false)).join(''):'<p>Nothing this time. Try tapping the glowing direction when I call out!</p>';
+  $('missList').innerHTML = missed.length?missed.map(e=>row(e,true)).join(''):'<p>You found everything on this trail. Amazing!</p>';
+  const otherTrail = S.branch==='creek'?'Ridge':'Creek';
+  $('finishSay').innerHTML = `You found <b>${found.length} of ${all.length}</b> discoveries on the ${S.walk?S.walk.name.replace(/^The /,''):'Forest'} walk${S.branch?` (${S.branch==='creek'?'Creek':'Ridge'} Trail)`:''}. ${S.branch?`Next time, try the <b>${otherTrail} Trail</b> for different discoveries!`:''}`;
+  const pickWow = found.length ? found[Math.floor(Math.random()*found.length)] : FOREST.events.find(e=>e.id==='bear');
+  $('finishWow').innerHTML = md(pickWow.wow);
+  $('report').innerHTML = md(buildReport(found,missed));
+  show('finish'); window.scrollTo(0,0);
+}
+function buildReport(found,missed){
+  const L=[];
+  L.push(`AN AMAZING WALK: ${S.walk?S.walk.name.toUpperCase():'THE FOREST'}`);
+  L.push(`Length: ${S.len==='long'?'Long Walk (12 min)':'Short Walk (6 min)'} · Type: ${S.mode==='adventure'?'Adventure':'Easy Stroll'} · Weather: ${S.weather}`);
+  if(S.branch) L.push(`Trail chosen: ${S.branch==='creek'?'Creek Trail':'Ridge Trail'}`);
+  if(S.pack.length) L.push(`Packed: ${S.pack.map(p=>PACK.find(x=>x.id===p).n).join(', ')}`);
+  L.push('');
+  L.push(`DISCOVERIES (${found.length})`);
+  found.forEach(e=>{
+    L.push(`\n${e.emoji} ${e.name.replace('!','')} (${e.cat})`);
+    L.push(`  What I saw: ${e.senses.see}`);
+    [0,2].forEach(k=>{ const lb=e.learn[k][0]; L.push(`  ${lb}${/[?]$/.test(lb)?'':':'} ${e.learn[k][1]}`); });
+    if(S.choices[e.id]!==undefined) L.push(`  My decision: ${S.choices[e.id]?'Made the safe choice ✔':'Learned the safe choice the hard way ✘'}`);
+    L.push(`  ${e.wow}`);
+  });
+  if(missed.length){ L.push(`\nSTILL OUT THERE (${missed.length})`); missed.forEach(e=>L.push(`  ${e.emoji} ${e.name.replace('!','')}: look ${e.dir==='behind'?'behind you':e.dir}`)); }
+  if(S.pack.length){ L.push('\nPACKING NOTES'); S.pack.forEach(p=>{ const x=PACK.find(y=>y.id===p); L.push(`  ${x.e} ${x.n}: ${x.tip}`); }); }
+  L.push('\nWant more? Copy this report into another AI and ask: "Tell me 5 more amazing facts about what I found on my walk."');
+  return L.join('\n');
+}
+function copyReport(){
+  const txt = $('report').innerText;
+  navigator.clipboard.writeText(txt).then(()=>{ $('copied').textContent='Copied!'; setTimeout(()=>$('copied').textContent='',2000); })
+    .catch(()=>{ $('copied').textContent='Select the report text and copy it.'; });
+}
+
+/* =========================================================
+   ASK MR. PAUL
+   ========================================================= */
+async function askMrPaul(inId,outId,topic){
+  const q=$(inId).value.trim(); const out=$(outId);
+  if(!q){ out.textContent='Type a question first!'; return; }
+  out.innerHTML='Mr. Paul is thinking…';
+  try{
+    const r = await fetch('/api/ask',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question:q,topic,walk:S.walk?S.walk.name:'Forest'})});
+    const d = await r.json();
+    out.innerHTML = md((d.answer||d.error||'Hmm, no answer came back. Try again.').replace(/</g,'&lt;'));
+  }catch(e){ out.textContent='Mr. Paul is resting right now. Try again in a moment.'; }
+}
+
+/* =========================================================
+   SOUND — all made in the browser (free, no files)
+   ========================================================= */
+const Sound = (()=>{
+  let ctx=null, master=null, wind=null, stepAcc=0, chirpAcc=0;
+  function init(){
+    if(!ctx){
+      ctx = new (window.AudioContext||window.webkitAudioContext)();
+      master = ctx.createGain(); master.connect(ctx.destination);
+      $('vol').oninput = ()=>{ master.gain.value = $('vol').value/100; };
+    }
+    if(ctx.state==='suspended') ctx.resume();
+    master.gain.value = $('vol').value/100;
+    startWind();
+  }
+  function noiseBuf(sec){
+    const b=ctx.createBuffer(1,ctx.sampleRate*sec,ctx.sampleRate), d=b.getChannelData(0);
+    for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1; return b;
+  }
+  function startWind(){
+    if(wind) return;
+    const src=ctx.createBufferSource(); src.buffer=noiseBuf(4); src.loop=true;
+    const f=ctx.createBiquadFilter(); f.type='lowpass'; f.frequency.value=420;
+    const g=ctx.createGain(); g.gain.value=0.09;
+    const lfo=ctx.createOscillator(), lg=ctx.createGain(); lfo.frequency.value=0.12; lg.gain.value=0.05; lfo.connect(lg); lg.connect(g.gain); lfo.start();
+    src.connect(f); f.connect(g); g.connect(master); src.start(); wind={src,lfo};
+  }
+  function stopAll(){ if(wind){ try{wind.src.stop();wind.lfo.stop();}catch(e){} wind=null; } }
+  function burst(freq,dur,vol,type='lowpass',q=1){
+    if(!ctx) return; const s=ctx.createBufferSource(); s.buffer=noiseBuf(dur);
+    const f=ctx.createBiquadFilter(); f.type=type; f.frequency.value=freq; f.Q.value=q;
+    const g=ctx.createGain(); const t=ctx.currentTime; g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    s.connect(f); f.connect(g); g.connect(master); s.start(t); s.stop(t+dur);
+  }
+  function tone(f1,f2,dur,vol,type='sine',delay=0){
+    if(!ctx) return; const o=ctx.createOscillator(), g=ctx.createGain(); o.type=type; const t=ctx.currentTime+delay;
+    o.frequency.setValueAtTime(f1,t); o.frequency.exponentialRampToValueAtTime(f2,t+dur);
+    g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(vol,t+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.connect(g); g.connect(master); o.start(t); o.stop(t+dur+0.05);
+  }
+  function chirp(){ const b=2400+Math.random()*1800; for(let i=0;i<2+Math.floor(Math.random()*3);i++) tone(b,b*1.4,0.09,0.05,'sine',i*0.13); }
+  function step(walking,dt){
+    if(!ctx||!walking) return;
+    stepAcc+=dt; chirpAcc+=dt;
+    if(stepAcc>0.55){ stepAcc=0; burst(S.stormOn?900:600,0.12,0.12,'lowpass'); }
+    if(chirpAcc>5+Math.random()*6){ chirpAcc=0; if(!S.stormOn) chirp(); }
+  }
+  function thunder(){ if(!ctx) return; burst(160,2.8,0.9,'lowpass'); setTimeout(()=>burst(90,2.2,0.6,'lowpass'),300); }
+  function ping(){ tone(880,1320,0.18,0.06,'triangle'); }
+  function play(kind){
+    if(!ctx) init();
+    switch(kind){
+      case 'drum': for(let i=0;i<14;i++) setTimeout(()=>burst(1800,0.03,0.5,'bandpass',4),i*70); break;
+      case 'thunder': thunder(); break;
+      case 'water': for(let i=0;i<10;i++) setTimeout(()=>tone(500+Math.random()*900,300+Math.random()*400,0.12,0.05),i*120); burst(2500,2,0.08,'highpass'); break;
+      case 'leaves': for(let i=0;i<6;i++) setTimeout(()=>burst(3000,0.15,0.25,'highpass'),i*110); break;
+      case 'snap': burst(2000,0.06,0.7,'bandpass',2); setTimeout(()=>burst(700,0.25,0.3),120); break;
+      case 'screech': tone(2600,1700,1.1,0.12,'sawtooth'); break;
+      case 'growl': { const o=ctx.createOscillator(),g=ctx.createGain(),f=ctx.createBiquadFilter(); o.type='sawtooth'; o.frequency.value=70; f.type='lowpass'; f.frequency.value=300;
+                      const t=ctx.currentTime; g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.35,t+0.3); g.gain.exponentialRampToValueAtTime(0.0001,t+1.6);
+                      o.connect(f); f.connect(g); g.connect(master); o.start(t); o.stop(t+1.7); break; }
+      default: burst(500,1.5,0.2,'lowpass');
+    }
+  }
+  return {init,step,stopAll,thunder,ping,play};
+})();
+
+/* =========================================================
+   FOREST SCENE (drawn in code, scrolls as you walk)
+   ========================================================= */
+const cv=$('cv'), cx=cv.getContext('2d');
+let W=800,H=380, rain=[];
+function resize(){
+  const r=$('stage').getBoundingClientRect(); const dpr=Math.min(2,window.devicePixelRatio||1);
+  W=r.width; H=r.height; cv.width=W*dpr; cv.height=H*dpr; cx.setTransform(dpr,0,0,dpr,0,0);
+}
+window.addEventListener('resize',resize);
+function rnd(seed){ const x=Math.sin(seed*999.13)*43758.5453; return x-Math.floor(x); }
+let flashT=0;
+function draw(now){
+  if($('walk').classList.contains('hidden')) return;
+  const storm = S.stormOn;
+  const g=cx.createLinearGradient(0,0,0,H);
+  if(storm){ g.addColorStop(0,'#3a4148'); g.addColorStop(1,'#6b7680'); }
+  else if(S.weather.startsWith('Misty')){ g.addColorStop(0,'#c9d3d6'); g.addColorStop(1,'#eef1ea'); }
+  else if(S.weather.startsWith('Cloudy')){ g.addColorStop(0,'#9fb0bd'); g.addColorStop(1,'#dfe6e2'); }
+  else { g.addColorStop(0,'#7ec3ee'); g.addColorStop(1,'#d9f0f7'); }
+  cx.fillStyle=g; cx.fillRect(0,0,W,H);
+  if(!storm && S.weather.startsWith('Sunny')){ cx.fillStyle='rgba(255,236,150,.9)'; cx.beginPath(); cx.arc(W*.82,H*.16,26,0,7); cx.fill(); }
+
+  const d=S.dist;
+  // far hills
+  cx.fillStyle = storm?'#4b5a52':'#8fae8c';
+  cx.beginPath(); cx.moveTo(0,H);
+  for(let x=0;x<=W;x+=10){ const wx=x+d*0.08; cx.lineTo(x, H*0.52 - Math.sin(wx*0.008)*22 - Math.sin(wx*0.021)*10); }
+  cx.lineTo(W,H); cx.fill();
+  // mid pines
+  drawPines(d*0.3, 70, H*0.62, 0.7, storm?'#2e4a3a':'#3f6e4b', 11);
+  // near trees (oaks + big pines)
+  drawNear(d*0.7);
+  // ground
+  cx.fillStyle = storm?'#3d4a35':'#5b7d3e'; cx.fillRect(0,H*0.74,W,H*0.26);
+  // path
+  cx.fillStyle = storm?'#6a5a45':'#a88a5f';
+  cx.beginPath(); cx.moveTo(0,H*0.8); cx.lineTo(W,H*0.8); cx.lineTo(W,H*0.9); cx.lineTo(0,H*0.9); cx.fill();
+  cx.fillStyle='rgba(80,60,40,.35)';
+  for(let i=0;i<40;i++){ const x=((i*53 - d)%(W+60)+W+60)%(W+60)-30; cx.fillRect(x, H*0.82+ (i%3)*8, 6, 3); }
+  // ferns / grass near
+  cx.fillStyle = storm?'#2f4a2a':'#4e8a3a';
+  for(let i=0;i<30;i++){ const x=((i*71 - d*1.2)%(W+80)+W+80)%(W+80)-40; const y=H*0.94;
+    cx.beginPath(); cx.moveTo(x,y); cx.quadraticCurveTo(x-8,y-22,x-14,y-30); cx.quadraticCurveTo(x-2,y-18,x+2,y); cx.fill();
+    cx.beginPath(); cx.moveTo(x+4,y); cx.quadraticCurveTo(x+12,y-20,x+18,y-28); cx.quadraticCurveTo(x+8,y-14,x+8,y); cx.fill(); }
+  // walker
+  drawWalker(W*0.3, H*0.86, now);
+  // mist
+  if(S.weather.startsWith('Misty')&&!storm){ cx.fillStyle='rgba(255,255,255,.25)'; cx.fillRect(0,H*0.4,W,H*0.25); }
+  // rain + lightning
+  if(storm){
+    if(rain.length<160) for(let i=0;i<8;i++) rain.push({x:Math.random()*W,y:-10,v:500+Math.random()*300});
+    cx.strokeStyle='rgba(200,215,230,.6)'; cx.lineWidth=1.2; cx.beginPath();
+    rain.forEach(r=>{ r.y+=r.v/60; r.x-=1.5; cx.moveTo(r.x,r.y); cx.lineTo(r.x-3,r.y+12); if(r.y>H){ r.y=-10; r.x=Math.random()*W; } });
+    cx.stroke();
+    if(Math.random()<0.006 && !S.paused && !S.cardOpen){ $('flash').style.opacity=.8; setTimeout(()=>$('flash').style.opacity=0,90); setTimeout(()=>Sound.thunder(),700); }
+  } else rain=[];
+}
+function drawPines(off,gap,base,scale,color,seed){
+  cx.fillStyle=color;
+  const n=Math.ceil(W/gap)+3;
+  const start=Math.floor(off/gap);
+  for(let i=start-1;i<start+n;i++){
+    const x=i*gap-off + rnd(i+seed)*20; const h=(60+rnd(i*3+seed)*50)*scale*(H/380);
+    cx.beginPath(); cx.moveTo(x,base-h); cx.lineTo(x-h*0.32,base); cx.lineTo(x+h*0.32,base); cx.fill();
+  }
+}
+function drawNear(off){
+  const gap=180, base=H*0.78, n=Math.ceil(W/gap)+3, start=Math.floor(off/gap);
+  for(let i=start-1;i<start+n;i++){
+    const x=i*gap-off+rnd(i+77)*60; const s=H/380;
+    if(rnd(i+5)<0.5){
+      cx.fillStyle='#5a3e2b'; cx.fillRect(x-7*s,base-90*s,14*s,90*s);
+      cx.fillStyle=S.stormOn?'#2c4a30':'#3b7a3f';
+      [[0,-120,48],[-30,-100,36],[30,-100,38],[0,-150,34]].forEach(([dx,dy,r])=>{ cx.beginPath(); cx.arc(x+dx*s,base+dy*s,r*s,0,7); cx.fill(); });
+    } else {
+      cx.fillStyle='#4a3424'; cx.fillRect(x-5*s,base-30*s,10*s,30*s);
+      cx.fillStyle=S.stormOn?'#1f3a2a':'#2b5a3a';
+      for(let k=0;k<3;k++){ const w=(60-k*14)*s, y=base-30*s-k*38*s; cx.beginPath(); cx.moveTo(x,y-60*s); cx.lineTo(x-w,y); cx.lineTo(x+w,y); cx.fill(); }
+    }
+  }
+}
+function drawWalker(x,y,now){
+  const walking = S.running && !S.paused && !S.cardOpen && !(S.active&&S.active.looked);
+  const p = walking ? Math.sin(now/180*S.speed) : 0; const s=H/380;
+  const bob = walking?Math.abs(p)*2:0;
+  cx.save(); cx.translate(x,y-bob); cx.scale(s,s);
+  cx.strokeStyle='#2b2b2b'; cx.lineWidth=5; cx.lineCap='round';
+  // legs
+  cx.beginPath(); cx.moveTo(0,-30); cx.lineTo(10*p,0); cx.moveTo(0,-30); cx.lineTo(-10*p,0); cx.stroke();
+  // backpack
+  cx.fillStyle='#c0392b'; cx.fillRect(-14,-62,10,22);
+  // body
+  cx.strokeStyle='#2e6da4'; cx.lineWidth=9; cx.beginPath(); cx.moveTo(0,-30); cx.lineTo(0,-62); cx.stroke();
+  // arms
+  cx.strokeStyle='#2b2b2b'; cx.lineWidth=4; cx.beginPath(); cx.moveTo(0,-56); cx.lineTo(-9*p,-38); cx.moveTo(0,-56); cx.lineTo(9*p,-38); cx.stroke();
+  // head + hat
+  cx.fillStyle='#f1c27d'; cx.beginPath(); cx.arc(0,-72,9,0,7); cx.fill();
+  cx.fillStyle='#e9a23b'; cx.fillRect(-12,-81,24,4); cx.fillRect(-7,-88,14,8);
+  cx.restore();
+}
+
+/* =========================================================
+   BOOT
+   ========================================================= */
+document.querySelectorAll('.look').forEach(b=>b.onclick=()=>onLook(b.dataset.d));
+wireOpts('optLen','len'); wireOpts('optMode','mode');
+buildMenu();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
