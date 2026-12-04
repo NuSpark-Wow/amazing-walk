@@ -445,7 +445,7 @@ const FOREST = {
 
   /* ----- Ridge Trail ----- */
   { id:'wall', type:'find', branch:'ridge', short:true, dir:'left', cat:'History', emoji:'🧱', name:'Old Stone Wall',
-    wiki:'Stone_wall', q:'old stone wall in new england forest',
+    wiki:'Stone_wall', q:'old mossy stone wall new england woods', prefer:'serper',
     call:'Look left. A stone wall… in the middle of the woods?',
     sound:'wind',
     senses:{
@@ -570,7 +570,7 @@ const FOREST = {
     wow:'Wow...Who Knew? Garter snakes don\'t lay eggs. Most give birth to live babies, sometimes more than 20 at once.'
   },
   { id:'tracks', type:'find', short:true, dir:'down', cat:'Animal · Clue', emoji:'🐾', name:'Raccoon Tracks',
-    wiki:'Raccoon', q:'raccoon tracks in mud',
+    wiki:'Raccoon', q:'raccoon footprints tracks in mud', prefer:'serper',
     call:'Look down at your feet! Fresh tracks in the mud. Whose are they?',
     sound:'water',
     senses:{
@@ -639,6 +639,42 @@ const FOREST = {
   ]
 };
 
+
+/* ---------- Extra Learn More rows (more detail, 6 per discovery) ---------- */
+const MORE_LEARN = {
+  pine:[[`Life span`,`White pines can live more than **400 years**. A tree you walk past today may have been a seedling before the United States existed.`],
+        [`Wildlife connection`,`Squirrels, chipmunks and birds like **chickadees** eat the seeds hidden in its cones, and **bald eagles** often build their huge nests near the top of tall white pines.`]],
+  deer:[[`Babies`,`In spring, mothers hide spotted babies called **fawns** in tall grass. The spots are **camouflage** (colors that help an animal blend in), and a fawn stays very still so predators pass right by.`],
+        [`Super senses`,`A deer's eyes sit on the sides of its head, so it can see almost all the way around without turning. Its big ears swivel separately to catch sounds from different directions.`]],
+  woodpecker:[[`Nesting`,`Each spring a pair carves a brand-new nest hole, and both parents take turns sitting on the eggs and feeding the chicks.`],
+        [`Built for climbing`,`Stiff tail feathers work like a kickstand, and its feet have two toes pointing forward and two pointing back to grip the bark like climbing hooks.`]],
+  moss:[[`Pioneer plant`,`Moss is a **pioneer**, one of the first living things to grow on bare rock. Over many years it traps dust and dead bits that slowly become **soil** for other plants.`],
+        [`Nature's sponge`,`A mossy forest floor soaks up rain and releases it slowly. That helps prevent floods and **erosion** (soil being washed away).`]],
+  quartz:[[`Why it's round`,`Rocks tumbling in moving water get chipped and polished for years. A smooth, round pebble has usually traveled a long way downstream.`],
+        [`Crystal shape`,`When quartz has room to grow, it forms **six-sided** crystals with pointed tips, like a pencil sharpened to a point.`]],
+  turtle:[[`Winter`,`When it gets cold, it digs into soft soil or leaves and slows way down. In reptiles this winter rest is called **brumation**, a cousin of hibernation.`],
+        [`Shell facts`,`The shell is part of its skeleton, made of its ribs and backbone grown together, so a turtle can never crawl out of its shell like in cartoons.`]],
+  wall:[[`How they were built`,`Most were **dry stone** walls, meaning no cement. Water drains right through the gaps, so winter ice doesn't crack them apart.`],
+        [`Reading the wall`,`Walls full of small stones often bordered fields that were plowed for crops. Walls of only big stones usually fenced in cows and sheep.`]],
+  hawk:[[`Hunting style`,`It often sits perfectly still on a high branch or pole, then swoops down feet-first to grab its prey with its talons.`],
+        [`Family life`,`Red-tailed hawk couples often stay together for years and fix up the same big stick nest every spring.`]],
+  oak:[[`Life span`,`Many oaks live 200 to 300 years, and some white oaks top 400. They grow slowly, which makes their wood very strong.`],
+        [`Famous wood`,`Oak is heavy and tough. It was used to build the warship USS Constitution, nicknamed **"Old Ironsides"** because cannonballs seemed to bounce off its sides.`]],
+  storm:[[`How storms form`,`Warm, wet air rises fast, cools and builds towering clouds. Inside, ice and water crash into each other and build up an electric charge, like rubbing a balloon on your hair, but enormous.`],
+        [`Caught in the woods?`,`No place outside is truly safe. If you can't reach shelter, get off high ground, stay away from the tallest trees, water and metal, and keep heading for the car or a building.`]],
+  ivy:[[`Spot it all year`,`Spring: shiny reddish new leaves. Summer: green. Fall: bright red and orange. Winter: hairy, rope-like vines climbing tree trunks. The vines can give you a rash too!`],
+        [`If you touch it`,`Wash your skin with soap and cool water as soon as you can to remove the oil before it soaks in. Then wash your clothes and anything else that touched the plant.`]],
+  snake:[[`Shedding`,`As it grows, a snake sheds its whole skin, often in one piece, even the clear scale that covers each eye.`],
+        [`Winter`,`In cold places, garter snakes gather by the hundreds, even thousands, in underground dens to survive the winter together.`]],
+  tracks:[[`Tracking tip`,`Raccoon tracks often show up in pairs, because a back foot lands right next to the opposite front foot as it walks.`],
+        [`That famous mask`,`Scientists think the black mask around its eyes may cut down glare, like the black stripes football players wear under their eyes.`]],
+  mush:[[`How it spreads`,`Flip one over and you'll see tiny holes called **pores**. Millions of microscopic spores float out of them on the breeze.`],
+        [`Spot the look-alike`,`Real turkey tail has those tiny pores underneath. A look-alike called **false turkey tail** is smooth underneath. Checking the underside is how experts tell them apart.`]],
+  bear:[[`Cubs`,`Cubs are born in the winter den weighing less than a pound, about as much as a can of soup. By spring they're ready to follow mom out.`],
+        [`Be bear-aware`,`Make noise on the trail so you don't surprise a bear, keep food sealed, and never leave snacks or trash behind. Bears that learn to eat people food can become dangerous.`]]
+};
+FOREST.events.forEach(e=>{ if(MORE_LEARN[e.id]) e.learn.push(...MORE_LEARN[e.id]); });
+
 /* =========================================================
    STATE
    ========================================================= */
@@ -674,8 +710,10 @@ async function serperImg(q){
 }
 async function getImg(ev){
   if(S.imgs[ev.id] !== undefined) return S.imgs[ev.id];
-  let img = await wikiImg(ev.wiki);
-  if(!img && ev.q) img = await serperImg(ev.q);
+  let img = null;
+  if(ev.img) img = {url:ev.img, credit:'Photo: Learn...Wow!'};          // your own image URL wins
+  else if(ev.prefer==='serper'){ img = await serperImg(ev.q); if(!img) img = await wikiImg(ev.wiki); }
+  else { img = await wikiImg(ev.wiki); if(!img && ev.q) img = await serperImg(ev.q); }
   S.imgs[ev.id] = img || null;
   return S.imgs[ev.id];
 }
@@ -958,7 +996,7 @@ function buildReport(found,missed){
   found.forEach(e=>{
     L.push(`\n${e.emoji} ${e.name.replace('!','')} (${e.cat})`);
     L.push(`  What I saw: ${e.senses.see}`);
-    [0,2].forEach(k=>{ const lb=e.learn[k][0]; L.push(`  ${lb}${/[?]$/.test(lb)?'':':'} ${e.learn[k][1]}`); });
+    [0,2,4].forEach(k=>{ const lb=e.learn[k][0]; L.push(`  ${lb}${/[?]$/.test(lb)?'':':'} ${e.learn[k][1]}`); });
     if(S.choices[e.id]!==undefined) L.push(`  My decision: ${S.choices[e.id]?'Made the safe choice ✔':'Learned the safe choice the hard way ✘'}`);
     L.push(`  ${e.wow}`);
   });
