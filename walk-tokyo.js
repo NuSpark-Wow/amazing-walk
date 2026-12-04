@@ -247,3 +247,17 @@ registerWalk({
   }
   ]
 });
+/* ❓ Why? tab */
+addWhy('tokyo', {
+ "shibuya": "Why let people cross diagonally? Stopping all cars at once lets huge crowds cross faster in every direction, instead of waiting at two lights.",
+ "hachiko": "Why did Hachikō keep waiting? Dogs form strong bonds and routines, and he kept returning to the spot where he last saw his owner.",
+ "vending": "Why are there so many vending machines? Low crime keeps them safe outdoors, space is tight, and people love quick convenience.",
+ "ramen": "Why slurp your noodles? Slurping cools hot noodles and pulls in more flavor, and in Japan it shows you're enjoying the meal.",
+ "quake": "Why does Japan have so many earthquakes? It sits on the **Ring of Fire**, where several of Earth's giant plates meet and push against each other.",
+ "tower": "Why is it painted orange and white? Aviation safety rules require very tall structures to be easy for pilots to see.",
+ "sakura": "Why do the blossoms last such a short time? The trees bloom all at once in a burst to attract pollinators, and the delicate petals fall quickly in wind and rain.",
+ "manhole": "Why decorate manhole covers? To get people interested in the sewer system and to show off each town's local pride.",
+ "trash": "Why is Tokyo so clean with so few trash cans? People carry their trash home and feel responsible for keeping shared spaces clean.",
+ "torii": "Why are many torii painted orange-red? The bright color is traditionally believed to keep away evil, and the paint protects the wood.",
+ "konbini": "Why are convenience stores everywhere? Busy city workers want fresh, quick food and services at any hour of the day or night."
+});

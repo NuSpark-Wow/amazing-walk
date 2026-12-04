@@ -247,3 +247,17 @@ registerWalk({
   }
   ]
 });
+/* ❓ Why? tab */
+addWhy('venice', {
+ "gondola": "Why does the gondolier stand up? Standing lets him see over other boats and push the long oar with his whole body.",
+ "rialto": "Why build shops on a bridge? It was the busiest crossing near the market, perfect for selling to everyone walking by.",
+ "piles": "Why build a city on water? Long ago, people fled to these lagoon islands to escape invaders on the mainland. The water protected them.",
+ "campanile": "Why did the tower fall in 1902? Cracks had been growing in the old brick tower for years until it finally gave way.",
+ "acqua": "Why does Venice flood? Strong winds from the south push extra seawater up the **Adriatic Sea** into the lagoon during high tides.",
+ "lion": "Why a lion with wings? Each of the four Gospel writers has a symbol, and Saint Mark's symbol is a **winged lion**.",
+ "masks": "Why did people wear masks? Masks hid who you were, so rich and poor could mix freely during Carnival.",
+ "lost": "Why are the streets so twisty? Venice grew island by island over hundreds of years, without a grid plan, linked together by little bridges.",
+ "glass": "Why can sand turn into glass? Sand is mostly **silica**, which melts at very high heat and hardens into glass when it cools.",
+ "cicchetti": "Why such small snacks? Venetians traditionally hop from bar to bar, having a little bite and a chat at each one.",
+ "vaporetto": "Why are there no cars? The city is made of islands linked by narrow bridges and alleys, so there are no roads for cars at all."
+});

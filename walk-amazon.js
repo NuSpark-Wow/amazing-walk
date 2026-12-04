@@ -255,3 +255,17 @@ registerWalk({
   }
   ]
 });
+/* ❓ Why? tab */
+addWhy('amazon', {
+ "dolphin": "Why are some dolphins pink? **Blood vessels** near the skin show through, and older dolphins lose their gray color as their skin gets scraped, so they turn pinker.",
+ "lily": "Why does the pad have a raised rim? The upturned edge helps push neighboring plants away so the pad gets more sunlight.",
+ "toucan": "Why does it have such a big beak? It can reach fruit at the tips of thin branches, and it releases heat to help the bird stay cool.",
+ "howler": "Why do they howl at dawn? To tell other troops where they are, so groups don't fight over the same feeding trees.",
+ "sloth": "Why are sloths so slow? Leaves give very little energy, so moving slowly saves it. Slow movement also helps sloths go unnoticed by predators like the **harpy eagle**.",
+ "frog": "Why is it so brightly colored? Bright colors warn predators that it's poisonous to eat. Scientists call this **warning coloration**.",
+ "caiman": "Why does it lie still with its mouth open? Opening its mouth helps it release heat when it gets too warm, a bit like a dog panting.",
+ "ants": "Why grow fungus instead of eating leaves? The ants can't digest leaves, but the **fungus** can. The ants eat the fungus instead.",
+ "rain": "Why does it rain so much here? Warm air near the **equator** holds lots of water vapor. It rises, cools and falls as rain almost every day.",
+ "piranha": "Why do piranhas swim in groups? Safety in numbers! It's harder for dolphins, birds and caimans to catch one fish in a big crowd.",
+ "kapok": "Why does it grow so tall? Rising above the other trees gives it full sunlight and lets the wind carry its fluffy seeds far away."
+});

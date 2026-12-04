@@ -268,7 +268,7 @@ button{font-family:inherit;cursor:pointer}
           <button class="tab" data-s="smell"><span>👃</span>Smell</button>
           <button class="tab" data-s="hear"><span>👂</span>Hear</button>
           <button class="tab" data-s="touch"><span>✋</span>Touch</button>
-          <button class="tab" data-s="taste"><span>👅</span>Taste</button>
+          <button class="tab" data-s="why"><span>❓</span>Why?</button>
         </div>
         <div class="sense" id="cSense"></div>
         <button class="ghost playbtn hidden" id="cPlay">▶ Play the sound</button>
@@ -294,6 +294,7 @@ function registerWalk(d){
   if(d.moreLearn) d.events.forEach(e=>{ if(d.moreLearn[e.id]) e.learn.push(...d.moreLearn[e.id]); });
   WALK_DATA[d.id]=d;
 }
+function addWhy(id,map){ const w=WALK_DATA[id]; if(!w) return; w.events.forEach(e=>{ if(map[e.id]){ e.senses=e.senses||{}; e.senses.why=map[e.id]; } }); }
 </script>
 <script src="walk-forest.js"></script>
 <script src="walk-canyon.js"></script>
@@ -430,7 +431,7 @@ function cleanCustomWalk(w){
     if(e.type==='false'){ e.reveal = txt(e.reveal) || 'False alarm! Keep looking.'; e.short = i<4; return; }
     e.name = txt(e.name) || 'Discovery'; e.cat = txt(e.cat) || 'Discovery'; e.emoji = txt(e.emoji) || '✨';
     e.wiki = txt(e.wiki).replace(/ /g,'_'); e.q = txt(e.q) || e.name;
-    const s = e.senses || {}; e.senses = {}; ['see','smell','hear','touch','taste'].forEach(k=> e.senses[k] = txt(s[k]) || '—');
+    const s = e.senses || {}; e.senses = {}; ['see','smell','hear','touch','why'].forEach(k=> e.senses[k] = txt(s[k]) || '');
     e.learn = (Array.isArray(e.learn)?e.learn:[]).filter(x=>Array.isArray(x)&&x.length>=2).map(x=>[txt(x[0]),txt(x[1])]).slice(0,6);
     while(e.learn.length<6) e.learn.push(['More to explore','Ask Mr. Paul below to learn even more!']);
     e.wow = txt(e.wow) || 'Wow...Who Knew? Every walk holds a surprise.';
@@ -673,7 +674,9 @@ function fillCard(ev){
   const tabs=$('cTabs').querySelectorAll('.tab');
   const pick = s=>{
     tabs.forEach(t=>t.classList.toggle('on',t.dataset.s===s));
-    $('cSense').innerHTML = md(ev.senses[s]);
+    let t = ev.senses[s] || '';
+    if(s==='why' && t && !/^\*\*/.test(t)){ const k=t.indexOf('?'); if(k>0) t='**'+t.slice(0,k+1)+'**<br>'+t.slice(k+1).trim(); }
+    $('cSense').innerHTML = md(t || 'Ask Mr. Paul below: what would YOU like to know why about?');
     $('cPlay').classList.toggle('hidden', s!=='hear' || !ev.sound);
   };
   tabs.forEach(t=>t.onclick=()=>pick(t.dataset.s));
@@ -746,6 +749,7 @@ function buildReport(found,missed){
   found.forEach(e=>{
     L.push(`\n${e.emoji} ${e.name.replace('!','')} (${e.cat})`);
     L.push(`  What I saw: ${e.senses.see}`);
+    if(e.senses.why) L.push(`  ${e.senses.why}`);
     [0,2,4].forEach(k=>{ const lb=e.learn[k][0]; L.push(`  ${lb}${/[?]$/.test(lb)?'':':'} ${e.learn[k][1]}`); });
     if(S.choices[e.id]!==undefined) L.push(`  My decision: ${S.choices[e.id]?'Made the safe choice ✔':'Learned the safe choice the hard way ✘'}`);
     L.push(`  ${e.wow}`);

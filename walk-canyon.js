@@ -255,3 +255,17 @@ registerWalk({
   }
   ]
 });
+/* ❓ Why? tab */
+addWhy('canyon', {
+ "layers": "Why are the rocks different colors? Different **minerals** color the rock. Iron makes reds and oranges, limestone is pale, and other rocks are gray or tan.",
+ "condor": "Why does it soar instead of flapping? Flapping giant wings takes lots of energy, so it rides warm rising air and wind pushed up the canyon walls.",
+ "pine": "Why does the bark smell sweet? The bark holds natural chemicals similar to **vanilla**, and you smell them most when the sun warms the tree.",
+ "fossil": "Why are there seashells on top of a canyon? This land was once an ancient sea floor. Forces deep in the Earth slowly lifted it thousands of feet over millions of years.",
+ "squirrel": "Why are canyon squirrels so bold? People feed them, so they lose their fear and learn that humans mean food.",
+ "heat": "Why is it hotter at the bottom? Air gets warmer and heavier the lower you go, and the canyon walls soak up and reflect heat like an oven.",
+ "sheep": "Why do rams crash their horns together? They battle to win mates. Thick skulls and heavy horns absorb the blows.",
+ "river": "Why is the river green now? The dam upstream traps the muddy **sediment** (bits of sand and dirt), so the water runs clear and looks green.",
+ "elk": "Why do bulls bugle? Their loud call attracts females and warns other males to back off during the fall mating season.",
+ "agave": "Why does it die after blooming? It pours all the energy it saved for years into one giant flower stalk to make **seeds**, which uses up everything it has.",
+ "varnish": "Why does it form in deserts? Dry weather lets the thin coating build up slowly without heavy rains washing it away."
+});

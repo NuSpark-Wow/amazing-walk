@@ -255,3 +255,17 @@ registerWalk({
   }
   ]
 });
+/* ❓ Why? tab */
+addWhy('desert', {
+ "saguaro": "Why does it have pleats? The pleats let the trunk swell like an **accordion** when it soaks up rain and shrink during dry times.",
+ "woodpecker": "Why nest inside a cactus? The spines guard against predators, and the inside stays cooler than the hot desert air.",
+ "roadrunner": "Why does it run instead of fly? Running lets it chase lizards and insects across the ground and saves energy in the heat.",
+ "rattler": "Why does it rattle? To warn big animals to stay away, so it doesn't get stepped on or have to waste its **venom**.",
+ "jackrabbit": "Why does it have such huge ears? Big ears hear predators coming, and blood flowing through them gives off heat to cool it down.",
+ "gila": "Why does it stay underground most of the time? Underground burrows are cooler and safer. It only comes out to find food.",
+ "pear": "Why does it have spines instead of leaves? Spines lose much less water than leaves, and they protect the cactus from thirsty animals.",
+ "scorpion": "Why does it hunt at night? Nights are cooler, and darkness helps it surprise prey and hide from predators.",
+ "flood": "Why does dry ground flood so fast? Hard, sun-baked desert soil soaks up water slowly, so rain rushes off into washes and canyons.",
+ "coyote": "Why do coyotes howl? Howls help family members find each other and tell other coyotes, \"This area is ours.\"",
+ "ocotillo": "Why does it drop its leaves? Leaves lose water into the dry air, so dropping them during droughts saves the plant's water."
+});

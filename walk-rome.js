@@ -247,3 +247,17 @@ registerWalk({
   }
   ]
 });
+/* ❓ Why? tab */
+addWhy('rome', {
+ "colosseum": "Why is it shaped like an oval? An oval gives everyone a good view of the arena and lets huge crowds come and go quickly through about **80 entrances**.",
+ "trevi": "Why do people throw coins? It grew from ancient customs of tossing coins into water for good luck, and movies in the 1950s made the tradition world-famous.",
+ "gelato": "Why is gelato so smooth? It's churned slowly so less air gets in, and it's served a little warmer, making it dense and silky.",
+ "cobbles": "Why use little stones instead of blacktop? It's a centuries-old tradition, and workers can lift a few stones to fix pipes, then put them right back.",
+ "gladiator": "Why did Romans watch gladiator fights? The games were huge public shows, often paid for by emperors and leaders to win the people's support.",
+ "nasone": "Why does the water run all the time? Constant flow keeps the water fresh in the pipes and helps balance the pressure in the water system.",
+ "spqr": "Why put SPQR on manhole covers? It's the city's official symbol and a proud reminder of Rome's ancient history.",
+ "pantheon": "Why is there a hole in the roof? The **oculus** is the only window, letting in light, and it removes weight from the very top of the heavy dome.",
+ "steps": "Why are the rules so strict? Millions of visitors a year, plus food spills and wear, can damage the 300-year-old marble.",
+ "cats": "Why do so many cats live in the ruins? The old stones give them shelter, and volunteers feed them and care for them.",
+ "vespa": "Why are scooters so popular here? They're small and nimble, perfect for Rome's narrow old streets and tight parking spots."
+});

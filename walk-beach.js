@@ -235,3 +235,16 @@ registerWalk({
   }
   ]
 });
+/* ❓ Why? tab */
+addWhy('beach', {
+ "starfish": "Why does it live in tide pools? Tide pools trap seawater and food when the tide goes out, and the rocks give it something to grip.",
+ "gull": "Why are gulls so noisy? Gulls live in big groups and use calls to warn each other, argue over food and find their mates and chicks.",
+ "crab": "Why does it run sideways? Its legs bend out to the sides of its body, so sideways is the fastest way to go.",
+ "pelican": "Why does it dive headfirst? Hitting the water fast stuns fish near the surface and gets the bird deep enough to scoop them up.",
+ "rip": "Why do rip currents form? Waves push water up onto the beach, and it has to flow back out to sea, often rushing through a gap in a **sandbar**.",
+ "sanddollar": "Why is it so flat? A flat shape helps it stay put on the sandy bottom and lets it partly bury itself.",
+ "horseshoe": "Why does it crawl up on beaches? In spring, females come ashore at high tide to lay eggs in the sand, where the sun keeps them warm.",
+ "jelly": "Why does it wash up on beaches? It can't swim. Strong winds blowing toward land push its sail-like float onto the sand.",
+ "seaglass": "Why is it frosty instead of shiny? Years of tumbling in sand scratch the surface, and salt water slowly pulls chemicals out of the glass.",
+ "dolphin": "Why do dolphins leap out of the water? Scientists think they jump to travel faster, spot fish, talk to each other, shake off pests or just play."
+});

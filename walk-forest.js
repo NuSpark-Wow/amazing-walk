@@ -358,3 +358,21 @@ registerWalk(Object.assign({
         [`Be bear-aware`,`Make noise on the trail so you don't surprise a bear, keep food sealed, and never leave snacks or trash behind. Bears that learn to eat people food can become dangerous.`]]
 }
 }));
+/* ❓ Why? tab */
+addWhy('forest', {
+ "pine": "Why does it grow so tall and straight? In a crowded forest, trees race upward toward **sunlight**. White pines drop their shaded lower branches, so they grow a tall, clean trunk.",
+ "deer": "Why does it raise its white tail? The white \"flag\" warns other deer that danger is near, and it helps fawns follow their mom as she runs.",
+ "woodpecker": "Why doesn't it get a headache? Its skull has **spongy bone**, and its small brain fits snugly, which helps spread out the force of each hit. Scientists are still studying exactly how it works.",
+ "moss": "Why does moss love shade? Moss has no roots or waterproof coating, so it dries out fast in the sun. Shady, damp spots keep it moist.",
+ "quartz": "Why does quartz sparkle? Its smooth, glassy faces bounce light like tiny mirrors, and clear crystals let light shine right through.",
+ "turtle": "Why does it have a hinged shell? The **hinge** lets it close up tight like a box to hide from raccoons, foxes and other predators.",
+ "wall": "Why build walls out of stones? Farmers had to clear rocks before plowing. Stacking them along the field edges got rid of the rocks and made a free fence.",
+ "hawk": "Why can it circle without flapping? It rides **thermals**, columns of warm rising air that lift it up and save energy.",
+ "oak": "Why do acorns have caps? The cap holds and protects the acorn while it grows on the tree, then lets go when the acorn is ripe.",
+ "storm": "Why do we see lightning before we hear thunder? **Light** travels almost a million times faster than **sound**, so the flash reaches your eyes long before the boom reaches your ears.",
+ "ivy": "Why does poison ivy make an itchy oil? Scientists aren't completely sure. The oil may help the plant hold in water or protect itself. The itch happens because our body's defense system overreacts to it.",
+ "snake": "Why does it flick its tongue? The tongue picks up scent from the air and ground and carries it to a special smelling spot in the roof of its mouth, called the **Jacobson's organ**.",
+ "tracks": "Why do raccoons dip their food in water? They aren't really washing it. Wet paws make their sense of **touch** even sharper, so they can feel what they're about to eat.",
+ "mush": "Why do mushrooms grow on dead logs? Fungi feed by breaking down dead wood, so a fallen log is like a giant lunch.",
+ "bear": "Why do bears hibernate? Berries, insects and plants disappear in winter, so bears sleep through it, living off the **fat** they stored up in the fall."
+});

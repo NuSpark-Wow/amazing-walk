@@ -255,3 +255,17 @@ registerWalk({
   }
   ]
 });
+/* ❓ Why? tab */
+addWhy('mountain', {
+ "marmot": "Why does it whistle? To warn the whole colony that an eagle, coyote or person is coming.",
+ "pika": "Why does it gather hay? Pikas don't hibernate, so they need a stash of food to eat under the snow all winter.",
+ "goat": "Why is it white? White blends in with snow and pale cliffs, helping it hide from predators.",
+ "eagle": "Why are its eyes so sharp? Eagles have far more light-sensing cells in their eyes than people do, letting them spot prey from very high up.",
+ "altitude": "Why is the air thinner up high? There's less air pressing down from above, so the air spreads out, and each breath holds less **oxygen**.",
+ "aspen": "Why is the bark white? Scientists think the powdery white coating reflects strong mountain sunlight and helps protect the bark from sunburn damage.",
+ "columbine": "Why does it have long spurs? The spurs hold **nectar** where only long-tongued visitors like hummingbirds and moths can reach it.",
+ "moose": "Why does it have such long legs? Long legs help it wade through deep snow and water to reach plants.",
+ "snow": "Why is the snow pink? Tiny **algae** in the snow make a red color that works like sunscreen against strong mountain sunlight.",
+ "lake": "Why is the water so cold? It's filled by melting snow and ice, and the air high in the mountains stays cool.",
+ "lichen": "Why can it grow on bare rock? Its two partners work together: one makes food from sunlight, and the other holds water and grips the rock."
+});

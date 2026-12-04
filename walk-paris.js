@@ -247,3 +247,17 @@ registerWalk({
   }
   ]
 });
+/* ❓ Why? tab */
+addWhy('paris', {
+ "arc": "Why build a giant arch? The ancient Romans built **triumphal arches** to celebrate victories, and Napoleon copied the idea to honor his army.",
+ "eiffel": "Why is it made of iron crisscrosses? The open **lattice** is light but strong, and it lets wind blow through instead of pushing against the tower.",
+ "croissant": "Why is a croissant so flaky? In the oven, the thin layers of butter melt and make steam, puffing the dough into dozens of crispy layers.",
+ "baguette": "Why is it so long and thin? More crust! The skinny shape bakes quickly and gives you crunch in every bite.",
+ "pickpocket": "Why do pickpockets go after tourists? Visitors are often distracted, carry cash and phones, and don't know the area.",
+ "macaron": "Why do macarons have \"feet\"? As they bake, the tops dry and harden first, so rising air escapes out the bottom and makes the frilly edge.",
+ "etoile": "Why lay out streets like a star? A star shape connects many neighborhoods to one center and shows off the monument in the middle.",
+ "metro": "Why do the entrances look like plants? **Art Nouveau** designers believed everyday things should be beautiful and borrowed curves from nature.",
+ "obelisk": "Why did the Egyptians build obelisks? To honor the sun god and celebrate pharaohs. The pointed tip was often covered in gold to catch the sunlight.",
+ "trees": "Why does the bark peel off? As the trunk grows wider, the stiff outer bark can't stretch, so it flakes off in patches, showing fresh bark underneath.",
+ "fountain": "Why give away free water? Clean drinking water keeps people healthy and helps stop the spread of disease."
+});

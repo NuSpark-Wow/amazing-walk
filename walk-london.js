@@ -247,3 +247,17 @@ registerWalk({
   }
   ]
 });
+/* ❓ Why? tab */
+addWhy('london', {
+ "bigben": "Why is the bell called Big Ben? Nobody knows for sure! It may be named after **Sir Benjamin Hall**, who oversaw the work, or a famous boxer named Ben Caunt.",
+ "bus": "Why have two decks? Two levels carry more passengers on narrow, crowded streets without making the bus any longer.",
+ "phonebox": "Why are some phone boxes still standing? Many are protected as historic landmarks, so they can't be torn down.",
+ "lookright": "Why does Britain drive on the left? It's a very old custom from the days of horses and carriages, and it became the law in 1835.",
+ "cab": "Why memorize streets instead of using GPS? The test proves drivers know the fastest routes, even when GPS gets confused by London's tangled streets.",
+ "tube": "Why do they say \"Mind the gap\"? On curved platforms, there's a wide space between the train and the edge that people could step into.",
+ "guard": "Why don't the guards move or smile? They're soldiers on duty, trained to stay alert and focused no matter what.",
+ "towerbridge": "Why does the bridge open? Tall ships needed to reach the docks upriver. When it was built, London was one of the busiest ports in the world.",
+ "thames": "Why does the river rise and fall? The Thames connects to the sea, so ocean **tides** push water up the river and pull it back out twice a day.",
+ "fishchips": "Why fish and chips? Fresh fish from the sea and potatoes were cheap and filling, a perfect meal for working families in the 1800s.",
+ "ravens": "Why keep ravens at the Tower? Legend says the kingdom will fall if they leave, so the ravens are well cared for, and their flight feathers are trimmed."
+});

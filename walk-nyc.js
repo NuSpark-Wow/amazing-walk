@@ -247,3 +247,17 @@ registerWalk({
   }
   ]
 });
+/* ❓ Why? tab */
+addWhy('nyc', {
+ "times": "Why are there so many bright signs? City rules actually require big, lit-up signs here to keep Times Square glowing.",
+ "empire": "Why does it have a tall spire? It was first built as a docking mast for **airships** (giant blimps)! The idea didn't work because the winds were too strong.",
+ "taxi": "Why are there so many taxis? Many New Yorkers don't own cars, because parking is hard to find and very expensive.",
+ "cart": "Why do pretzels have such big salt? Coarse pretzel salt doesn't melt into the dough when it bakes, so it stays crunchy on top.",
+ "steam": "Why heat buildings with steam from pipes? Making steam in big central plants can be more efficient than every building running its own boiler.",
+ "cross": "Why wait for the signal even with no cars coming? Bikes, scooters and turning cars can appear suddenly, and drivers expect walkers to follow the signals.",
+ "subway": "Why does warm wind blow before a train arrives? The train pushes the air in the tunnel ahead of it, like a **piston** in a pump.",
+ "lost": "Why stay in one place? If you both keep moving, you might keep missing each other. If you stay put, your family can retrace their steps to find you.",
+ "grand": "Why is the star ceiling backward? Many believe the design was accidentally flipped when it was copied from a drawing. Others say it shows the sky as seen from above.",
+ "flatiron": "Why is it shaped like a triangle? It fills a triangle-shaped piece of land where Broadway crosses Fifth Avenue at an angle.",
+ "park": "Why build a giant park in the city? In the 1850s, planners wanted crowded city dwellers to have fresh air, nature and room to relax."
+});
