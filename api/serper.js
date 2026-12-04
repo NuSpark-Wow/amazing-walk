@@ -1,6 +1,6 @@
 // An Amazing Walk — backup photo search (Serper / Google Images)
 // Needs the environment variable SERPER_API_KEY in Vercel.
-export default async function handler(req, res) {
+module.exports = async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS');
   if (req.method === 'OPTIONS') return res.status(200).end();
@@ -23,4 +23,4 @@ export default async function handler(req, res) {
   } catch (e) {
     return res.status(500).json({ error: 'Photo search failed' });
   }
-}
+};

@@ -1,7 +1,6 @@
 // An Amazing Walk — "Create Your Own Walk"
 // Builds a complete walk (discoveries, senses, Learn More, surprises) for any place the user types.
 // Needs ANTHROPIC_API_KEY in Vercel. Optional: WALK_MODEL (or ANTHROPIC_MODEL) to change the model.
-export const config = { maxDuration: 120 };
 
 const SOUNDSCAPES = ['forest','countryside','mountain','canyon','desert','beach','river','amazon','snow',
   'nyc','paris','rome','venice','tokyo','london','town'];
@@ -48,11 +47,12 @@ const WALK_TOOL = {
   }
 };
 
-export default async function handler(req, res) {
+module.exports = async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
   if (req.method === 'OPTIONS') return res.status(200).end();
+  if (!(await require('./_lwgate')(req, res, 'amazing-walk'))) return;
   if (req.method !== 'POST') return res.status(405).json({ error: 'POST only' });
   if (!process.env.ANTHROPIC_API_KEY) return res.status(500).json({ error: 'No API key set' });
 
@@ -126,4 +126,4 @@ If the place is not real, not walkable, or not appropriate for a family learning
   } catch (e) {
     return res.status(500).json({ error: 'Mr. Paul got lost mapping that walk (' + (e && e.message ? e.message.slice(0,120) : 'unknown') + '). Try again in a moment.' });
   }
-}
+};

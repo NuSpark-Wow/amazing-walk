@@ -1,11 +1,12 @@
 // An Amazing Walk — "Ask Mr. Paul" questions about anything found on the walk
 // Needs the environment variable ANTHROPIC_API_KEY in Vercel.
 // Optional: ANTHROPIC_MODEL to change the model.
-export default async function handler(req, res) {
+module.exports = async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
   if (req.method === 'OPTIONS') return res.status(200).end();
+  if (!(await require('./_lwgate')(req, res, 'amazing-walk'))) return;
   if (req.method !== 'POST') return res.status(405).json({ error: 'POST only' });
   if (!process.env.ANTHROPIC_API_KEY) return res.status(500).json({ error: 'No API key set' });
 
@@ -49,4 +50,4 @@ End with one "Wow...Who Knew?" fact on its own line.`;
   } catch (e) {
     return res.status(500).json({ error: 'Mr. Paul is resting. Try again.' });
   }
-}
+};
