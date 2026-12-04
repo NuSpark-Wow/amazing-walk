@@ -144,6 +144,14 @@ button{font-family:inherit;cursor:pointer}
     <div class="tiles" id="tilesNature"></div>
     <div class="rowlabel">🏙️ City &amp; World Walks</div>
     <div class="tiles" id="tilesCity"></div>
+    <div class="rowlabel">✨ Create Your Own Walk</div>
+    <div class="panel">
+      <p style="margin:0 0 6px">Type any place on Earth, and Mr. Paul will map out a brand-new walk just for you, with discoveries, surprises and all five senses.</p>
+      <div style="font-size:13px;color:var(--muted);margin-bottom:6px">Examples: Yellowstone National Park · a Hawaiian beach · Chicago's Magnificent Mile · the Scottish Highlands</div>
+      <input id="customPlace" style="width:100%;border:2px solid #dfe5da;border-radius:10px;padding:10px;font-family:inherit;font-size:16px" maxlength="120">
+      <div class="controls" style="margin-top:8px"><button class="big" id="customBtn" onclick="createCustomWalk()">🗺️ Map My Walk</button></div>
+      <div id="customMsg" style="margin-top:8px;font-weight:700;color:var(--forest)"></div>
+    </div>
   </section>
 
   <!-- ============ START (setup) ============ -->
@@ -390,6 +398,73 @@ async function getImg(ev){
   else { img = await wikiImg(ev.wiki); if(!img && ev.q) img = await serperImg(ev.q); }
   S.imgs[ev.id] = img || null;
   return S.imgs[ev.id];
+}
+
+/* =========================================================
+   CREATE YOUR OWN WALK
+   ========================================================= */
+const PRESETS = {
+  'forest':       {kind:'nature', far:'hills', farColor:'#8fae8c', mid:'pines', midColor:'#3f6e4b', near:'mixed', ground:'#5b7d3e', path:'#a88a5f', plants:'ferns'},
+  'countryside':  {kind:'nature', far:'hills', farColor:'#9cc48a', mid:'none', near:'oaks', nearColor:'#4f8a3f', ground:'#7aa452', path:'#b8a07a', plants:'grass'},
+  'canyon':       {kind:'nature', far:'mesas', mid:'pines', midColor:'#4f6b3a', near:'rocks', nearColor:'#a8754c', ground:'#c98f5a', path:'#dcb98c', plants:'stones'},
+  'beach':        {kind:'nature', far:'ocean', mid:'none', near:'palms', nearColor:'#3f8f4a', ground:'#ecd7a6', path:'#d6bd88', plants:'shells'},
+  'jungle-river': {kind:'nature', far:'river', mid:'none', near:'jungle', nearColor:'#2f7a3a', ground:'#4f6b2e', path:'#7a5c3a', plants:'ferns'},
+  'desert':       {kind:'nature', far:'desertpeaks', farColor:'#b48b86', mid:'cactus', midColor:'#6a9455', near:'cactus', nearColor:'#4e7d3f', ground:'#d8b67e', path:'#c9a36c', plants:'stones'},
+  'mountain':     {kind:'nature', far:'peaks', farColor:'#7d8ea3', mid:'firs', midColor:'#2f5a43', near:'firs', nearColor:'#284d3a', ground:'#6f8f4a', path:'#9c8466', plants:'grass'},
+  'city-tall':    {kind:'city', style:'tall', palette:['#8d939b','#a9a39a','#b8ad9b','#7e8792','#c4b8a6'], farColor:'#a3afbd', sidewalk:'#bdb8ae'},
+  'city-european':{kind:'city', style:'paris', palette:['#e8dcc3','#dfd2b6','#efe6d2','#d8cbb0'], farColor:'#b6bfc9', sidewalk:'#cfc6b4', trees:true, treeColor:'#5f8f45'},
+  'city-old':     {kind:'city', style:'rome', palette:['#d9a35b','#c9784a','#e3b878','#b8653f','#e8c48f'], farColor:'#c7b79d', sidewalk:'#a69a8a', trees:true, treeColor:'#4f7a3a'},
+  'city-canal':   {kind:'city', style:'venice', palette:['#e8b4a0','#f1d3a2','#d98f7a','#efe2c8','#c97b5f'], farColor:'#cdbfae', sidewalk:'#c9bfae'},
+  'city-asia':    {kind:'city', style:'tokyo', palette:['#cfd3d8','#b9c0c8','#e3e6ea','#9aa3ad','#d7d0c4'], farColor:'#aab4c0', sidewalk:'#c7c7c7', trees:true, treeColor:'#f2b8c6'},
+  'city-brick':   {kind:'city', style:'london', palette:['#a8573d','#b9654a','#d8cbb2','#8f4a36','#cfc2a6'], farColor:'#a9aeb3', sidewalk:'#bdb6aa'}
+};
+const DIRS = ['left','right','ahead','up','down','behind'];
+function cleanCustomWalk(w){
+  const txt = v => String(v==null?'':v);
+  const evs = (Array.isArray(w.events)?w.events:[]).filter(e=>e && ['find','surprise','false'].includes(e.type)).slice(0,14);
+  let n=0;
+  evs.forEach((e,i)=>{
+    e.id = txt(e.id||('e'+i)).replace(/[^a-z0-9_-]/gi,'') + '_' + i;
+    if(!DIRS.includes(e.dir)) e.dir = DIRS[i%5];
+    e.call = txt(e.call) || `Look ${e.dir}!`;
+    if(e.type==='false'){ e.reveal = txt(e.reveal) || 'False alarm! Keep looking.'; e.short = i<4; return; }
+    e.name = txt(e.name) || 'Discovery'; e.cat = txt(e.cat) || 'Discovery'; e.emoji = txt(e.emoji) || '✨';
+    e.wiki = txt(e.wiki).replace(/ /g,'_'); e.q = txt(e.q) || e.name;
+    const s = e.senses || {}; e.senses = {}; ['see','smell','hear','touch','taste'].forEach(k=> e.senses[k] = txt(s[k]) || '—');
+    e.learn = (Array.isArray(e.learn)?e.learn:[]).filter(x=>Array.isArray(x)&&x.length>=2).map(x=>[txt(x[0]),txt(x[1])]).slice(0,6);
+    while(e.learn.length<6) e.learn.push(['More to explore','Ask Mr. Paul below to learn even more!']);
+    e.wow = txt(e.wow) || 'Wow...Who Knew? Every walk holds a surprise.';
+    if(e.type==='surprise'){
+      const c=e.choice;
+      if(!c || !Array.isArray(c.options) || c.options.filter(o=>o&&o.ok===true).length!==1) e.type='find';
+      else { c.q=txt(c.q); c.options=c.options.map(o=>({t:txt(o.t),ok:o.ok===true,why:txt(o.why)})); if(e.easyCall) e.easyCall=txt(e.easyCall); }
+    }
+    e.sound = {'Weather':'thunder'}[e.cat.split(' ')[0]] || ['leaves','wind','water','snap'][i%4];
+    e.short = n < 8; n++;
+  });
+  return evs;
+}
+async function createCustomWalk(){
+  const place = $('customPlace').value.trim(), msg=$('customMsg'), btn=$('customBtn');
+  if(place.length<2){ msg.textContent='Type a place first!'; return; }
+  btn.disabled=true; msg.textContent='🗺️ Mr. Paul is mapping your walk through '+place+'… (about 30 to 60 seconds)';
+  try{
+    const r = await fetch('/api/walk',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({place})});
+    const d = await r.json();
+    if(d.error || !d.walk){ msg.textContent = d.error || 'Hmm, that walk didn\'t work. Try another place!'; btn.disabled=false; return; }
+    const w = d.walk, events = cleanCustomWalk(w);
+    if(events.filter(e=>e.type!=='false').length < 4){ msg.textContent='Mr. Paul couldn\'t map enough discoveries there. Try another place!'; btn.disabled=false; return; }
+    const tpl = PRESETS[w.template] ? w.template : 'forest';
+    const name = String(w.name||place).slice(0,60);
+    registerWalk({ id:'custom', scene:Object.assign({}, PRESETS[tpl]), briefing:String(w.briefing||`Welcome to ${name}!`),
+      weather:(Array.isArray(w.weather)&&w.weather.length?w.weather:['Clear and pleasant, 70°F']).map(String).slice(0,3),
+      askExample:String(w.askExample||`What's special about ${name}?`), events });
+    const entry = {id:'custom', row:'custom', name, wiki:''};
+    const k = WALKS.findIndex(x=>x.id==='custom'); if(k>=0) WALKS[k]=entry; else WALKS.push(entry);
+    Object.keys(S.imgs).forEach(key=>{ if(/_\d+$/.test(key)) delete S.imgs[key]; });
+    msg.textContent=''; btn.disabled=false;
+    openSetup('custom');
+  }catch(e){ msg.textContent='Mr. Paul is resting. Try again in a moment.'; btn.disabled=false; }
 }
 
 /* =========================================================
@@ -1069,6 +1144,7 @@ function drawWalker(x,y,now){
    ========================================================= */
 document.querySelectorAll('.look').forEach(b=>b.onclick=()=>onLook(b.dataset.d));
 wireOpts('optLen','len'); wireOpts('optMode','mode');
+$('customPlace').addEventListener('keydown',e=>{ if(e.key==='Enter') createCustomWalk(); });
 buildMenu();
 requestAnimationFrame(loop);
 </script>
