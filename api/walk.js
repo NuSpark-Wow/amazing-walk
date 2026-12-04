@@ -3,6 +3,8 @@
 // Needs ANTHROPIC_API_KEY in Vercel. Optional: WALK_MODEL (or ANTHROPIC_MODEL) to change the model.
 export const config = { maxDuration: 120 };
 
+const SOUNDSCAPES = ['forest','countryside','mountain','canyon','desert','beach','river','amazon','snow',
+  'nyc','paris','rome','venice','tokyo','london','town'];
 const TEMPLATES = ['forest','countryside','canyon','beach','jungle-river','desert','mountain',
   'city-tall','city-european','city-old','city-canal','city-asia','city-brick'];
 
@@ -16,6 +18,7 @@ const WALK_TOOL = {
       error: { type: 'string', description: 'Only if the place is not real, not walkable or not family-friendly.' },
       name: { type: 'string' },
       template: { type: 'string', enum: TEMPLATES },
+      soundscape: { type: 'string', enum: SOUNDSCAPES, description: 'Background sounds that best fit this place' },
       briefing: { type: 'string' },
       weather: { type: 'array', items: { type: 'string' } },
       askExample: { type: 'string' },
@@ -62,6 +65,7 @@ Build a walk through the place the visitor names. Send it with the build_walk to
 {
  "name": "short walk name, e.g. 'Yellowstone National Park'",
  "template": one of ${JSON.stringify(TEMPLATES)} (pick the closest look for the scenery),
+ "soundscape": one of ${JSON.stringify(SOUNDSCAPES)} (pick the background sounds that best fit: e.g. a waterfall trail = "river", a Hawaiian beach = "beach", Chicago = "nyc", a quiet New England village = "town", a busy Asian city = "tokyo", a European old town = "rome" or "paris", Antarctica = "snow"),
  "briefing": "2-3 sentence welcome in plain English. Put 1-2 key words in <b>bold</b> HTML tags.",
  "weather": ["3 short typical-weather strings with temperature in °F, e.g. 'Sunny and breezy, 72°F'"],
  "askExample": "one sample question a visitor might ask about this place",
