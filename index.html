@@ -179,6 +179,9 @@ button{font-family:inherit;cursor:pointer}
       <h3>3. Pick 3 things to bring</h3>
       <div class="opts six" id="optPack"></div>
 
+      <h3>4. 🔊 Background sounds</h3>
+      <select id="optSound" style="display:block;width:100%;max-width:420px;border:2px solid #dfe5da;border-radius:10px;padding:10px;font-family:inherit;font-size:15px;margin:4px 0 14px;background:#fbfcf9"></select>
+
       <button class="big" onclick="startWalk()">Start Walking →</button>
     </div>
   </section>
@@ -469,7 +472,7 @@ async function createCustomWalk(){
     const name = String(w.name||place).slice(0,60);
     registerWalk({ id:'custom', scene:Object.assign({}, PRESETS[tpl]), briefing:String(w.briefing||`Welcome to ${name}!`),
       weather:(Array.isArray(w.weather)&&w.weather.length?w.weather:['Clear and pleasant, 70°F']).map(String).slice(0,3),
-      askExample:String(w.askExample||`What's special about ${name}?`), events });
+      askExample:String(w.askExample||`What's special about ${name}?`), soundscape:String(w.soundscape||''), events });
     const entry = {id:'custom', row:'custom', name, wiki:''};
     const k = WALKS.findIndex(x=>x.id==='custom'); if(k>=0) WALKS[k]=entry; else WALKS.push(entry);
     Object.keys(S.imgs).forEach(key=>{ if(/_\d+$/.test(key)) delete S.imgs[key]; });
@@ -515,6 +518,7 @@ function openSetup(id){
     if(S.pack.includes(v)){ S.pack=S.pack.filter(x=>x!==v); o.classList.remove('on'); }
     else if(S.pack.length<3){ S.pack.push(v); o.classList.add('on'); }
   });
+  fillSoundPicker();
   show('setup'); window.scrollTo(0,0);
 }
 function wireOpts(boxId,key){
@@ -807,8 +811,51 @@ async function askMrPaul(inId,outId,topic){
 /* =========================================================
    SOUND — all made in the browser (free, no files)
    ========================================================= */
+/* Each walk gets its own background "soundscape" */
+const SOUNDSCAPES = {
+  forest:  {beds:[['wind',0.08]],                   events:[['chirp',6],['chirp',9]],   steps:'soft'},
+  mountain:{beds:[['wind',0.13]],                   events:[['chirp',14],['whistle',22]], steps:'soft'},
+  canyon:  {beds:[['wind',0.12]],                   events:[['caw',16]],                steps:'gravel'},
+  desert:  {beds:[['wind',0.07]],                   events:[['buzz',18]],               steps:'gravel'},
+  beach:   {beds:[['surf',0.16]],                   events:[['gull',10]],               steps:'sand'},
+  amazon:  {beds:[['insects',0.035],['wind',0.04]], events:[['chirp',4],['tropical',7],['frog',9]], steps:'soft'},
+  nyc:     {beds:[['traffic',0.12]],                events:[['honk',8],['siren',35]],   steps:'pavement'},
+  paris:   {beds:[['traffic',0.08]],                events:[['honk',14],['cafe',11]],   steps:'pavement'},
+  rome:    {beds:[['traffic',0.08]],                events:[['scooter',9],['honk',18]], steps:'pavement'},
+  venice:  {beds:[['lapping',0.10]],                events:[['bell',24],['gull',16]],   steps:'pavement'},
+  tokyo:   {beds:[['traffic',0.08]],                events:[['crosschime',14],['caw',20]], steps:'pavement'},
+  london:  {beds:[['traffic',0.10]],                events:[['bus',15],['bigben',45]],  steps:'pavement'},
+  /* extra soundscapes Mr. Paul can pick for custom walks */
+  countryside:{beds:[['wind',0.05]],                events:[['chirp',7],['cricket',9]], steps:'soft'},
+  river:   {beds:[['rush',0.11]],                   events:[['chirp',10]],              steps:'gravel'},
+  snow:    {beds:[['wind',0.17]],                   events:[],                          steps:'sand'},
+  town:    {beds:[['traffic',0.05]],                events:[['chirp',10],['bell',40]],  steps:'pavement'}
+};
+const SOUND_LABELS = {forest:'🌲 Forest birds',countryside:'🌾 Countryside crickets',mountain:'⛰️ Mountain wind',canyon:'🏜️ Canyon wind',
+  desert:'🌵 Desert breeze',beach:'🌊 Ocean waves',river:'💧 Rushing river',amazon:'🦜 Rainforest',snow:'❄️ Snowy wind',
+  nyc:'🚕 Big city traffic',paris:'🥐 Paris café street',rome:'🛵 Rome scooters',venice:'🛶 Venice canals',tokyo:'🚸 Tokyo crossing',
+  london:'🚌 London buses',town:'🏘️ Quiet town'};
+function fillSoundPicker(){
+  const sel=$('optSound');
+  sel.innerHTML = `<option value="auto">✨ Mr. Paul's pick (best match)</option>` +
+    Object.keys(SOUND_LABELS).map(k=>`<option value="${k}">${SOUND_LABELS[k]}</option>`).join('') +
+    `<option value="off">🔇 Off (just footsteps and discovery sounds)</option>`;
+  sel.value = 'auto';
+}
+function pickSoundscape(){
+  const choice = $('optSound') ? $('optSound').value : 'auto';
+  if(choice==='off') return {beds:[], events:[], steps:'soft'};
+  if(SOUNDSCAPES[choice]) return SOUNDSCAPES[choice];
+  const w = W(); if(!w) return SOUNDSCAPES.forest;
+  if(SOUNDSCAPES[w.id]) return SOUNDSCAPES[w.id];
+  if(w.soundscape && SOUNDSCAPES[w.soundscape]) return SOUNDSCAPES[w.soundscape];   // Mr. Paul's pick for custom walks
+  const sc = w.scene || {};
+  if(sc.kind==='city') return SOUNDSCAPES[{tall:'nyc',paris:'paris',rome:'rome',venice:'venice',tokyo:'tokyo',london:'london'}[sc.style]||'nyc'];
+  return SOUNDSCAPES[{ocean:'beach',river:'amazon',mesas:'canyon',desertpeaks:'desert',peaks:'mountain'}[sc.far]||(sc.near==='oaks'?'forest':'forest')];
+}
+
 const Sound = (()=>{
-  let ctx=null, master=null, wind=null, stepAcc=0, chirpAcc=0;
+  let ctx=null, master=null, beds=[], stepAcc=0, timers={}, scape=null;
   function init(){
     if(!ctx){
       ctx = new (window.AudioContext||window.webkitAudioContext)();
@@ -817,25 +864,32 @@ const Sound = (()=>{
     }
     if(ctx.state==='suspended') ctx.resume();
     master.gain.value = $('vol').value/100;
-    startWind();
+    stopAll();
+    scape = pickSoundscape(); timers={};
+    scape.beds.forEach(([kind,vol])=>startBed(kind,vol));
   }
   function noiseBuf(sec){
     const b=ctx.createBuffer(1,ctx.sampleRate*sec,ctx.sampleRate), d=b.getChannelData(0);
     for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1; return b;
   }
-  function startWind(){
-    if(wind) return;
+  function startBed(kind,vol){
     const src=ctx.createBufferSource(); src.buffer=noiseBuf(4); src.loop=true;
-    const f=ctx.createBiquadFilter(); f.type='lowpass'; f.frequency.value=420;
-    const g=ctx.createGain(); g.gain.value=0.09;
-    const lfo=ctx.createOscillator(), lg=ctx.createGain(); lfo.frequency.value=0.12; lg.gain.value=0.05; lfo.connect(lg); lg.connect(g.gain); lfo.start();
-    src.connect(f); f.connect(g); g.connect(master); src.start(); wind={src,lfo};
+    const f=ctx.createBiquadFilter(), g=ctx.createGain(); g.gain.value=vol;
+    const lfo=ctx.createOscillator(), lg=ctx.createGain();
+    if(kind==='wind'){ f.type='lowpass'; f.frequency.value=420; lfo.frequency.value=0.12; lg.gain.value=vol*0.6; }
+    else if(kind==='surf'){ f.type='lowpass'; f.frequency.value=900; lfo.frequency.value=0.09; lg.gain.value=vol*0.9; }   // waves rolling in
+    else if(kind==='lapping'){ f.type='bandpass'; f.frequency.value=500; f.Q.value=0.8; lfo.frequency.value=0.45; lg.gain.value=vol*0.8; } // water against walls
+    else if(kind==='traffic'){ f.type='lowpass'; f.frequency.value=260; lfo.frequency.value=0.05; lg.gain.value=vol*0.4; } // city rumble
+    else if(kind==='rush'){ f.type='lowpass'; f.frequency.value=1500; lfo.frequency.value=0.2; lg.gain.value=vol*0.2; } // rushing stream or waterfall
+    else if(kind==='insects'){ f.type='bandpass'; f.frequency.value=5200; f.Q.value=6; lfo.frequency.value=3.5; lg.gain.value=vol*0.7; } // rainforest buzz
+    lfo.connect(lg); lg.connect(g.gain); lfo.start();
+    src.connect(f); f.connect(g); g.connect(master); src.start(); beds.push({src,lfo});
   }
-  function stopAll(){ if(wind){ try{wind.src.stop();wind.lfo.stop();}catch(e){} wind=null; } }
-  function burst(freq,dur,vol,type='lowpass',q=1){
+  function stopAll(){ beds.forEach(b=>{ try{b.src.stop();b.lfo.stop();}catch(e){} }); beds=[]; }
+  function burst(freq,dur,vol,type='lowpass',q=1,delay=0){
     if(!ctx) return; const s=ctx.createBufferSource(); s.buffer=noiseBuf(dur);
     const f=ctx.createBiquadFilter(); f.type=type; f.frequency.value=freq; f.Q.value=q;
-    const g=ctx.createGain(); const t=ctx.currentTime; g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    const g=ctx.createGain(); const t=ctx.currentTime+delay; g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
     s.connect(f); f.connect(g); g.connect(master); s.start(t); s.stop(t+dur);
   }
   function tone(f1,f2,dur,vol,type='sine',delay=0){
@@ -844,12 +898,42 @@ const Sound = (()=>{
     g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(vol,t+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
     o.connect(g); g.connect(master); o.start(t); o.stop(t+dur+0.05);
   }
-  function chirp(){ const b=2400+Math.random()*1800; for(let i=0;i<2+Math.floor(Math.random()*3);i++) tone(b,b*1.4,0.09,0.05,'sine',i*0.13); }
+  const FX = {
+    chirp(){ const b=2400+Math.random()*1800; for(let i=0;i<2+Math.floor(Math.random()*3);i++) tone(b,b*1.4,0.09,0.05,'sine',i*0.13); },
+    tropical(){ tone(900,1800,0.25,0.06,'sine'); tone(1800,700,0.3,0.05,'sine',0.3); },
+    frog(){ for(let i=0;i<3;i++) tone(320,260,0.12,0.06,'square',i*0.18); },
+    cricket(){ for(let i=0;i<6;i++) tone(4300,4200,0.04,0.025,'sine',i*0.09); },
+    whistle(){ tone(2600,2500,0.5,0.06,'sine'); },
+    caw(){ for(let i=0;i<2;i++) burst(900,0.22,0.18,'bandpass',3,i*0.35); },
+    buzz(){ tone(180,200,0.6,0.025,'sawtooth'); },
+    gull(){ tone(1500,2200,0.25,0.05,'sawtooth'); tone(2100,1300,0.35,0.05,'sawtooth',0.28); tone(1500,2000,0.2,0.04,'sawtooth',0.7); },
+    honk(){ tone(420,410,0.35,0.05,'square'); tone(530,520,0.35,0.035,'square'); },
+    siren(){ for(let i=0;i<3;i++){ tone(700,1100,0.6,0.025,'sine',i*1.2); tone(1100,700,0.6,0.025,'sine',i*1.2+0.6); } },
+    cafe(){ for(let i=0;i<3;i++) tone(2600+Math.random()*900,2400,0.06,0.03,'triangle',i*0.25); },   // clinking cups
+    scooter(){ tone(160,320,1.4,0.04,'sawtooth'); },
+    bell(){ [0,1.2].forEach(d=>{ tone(392,390,2.4,0.08,'sine',d); tone(784,780,1.6,0.03,'sine',d); }); },
+    crosschime(){ for(let i=0;i<4;i++){ tone(2300,2900,0.08,0.04,'sine',i*0.3); tone(2900,2300,0.08,0.04,'sine',i*0.3+0.1); } }, // Japanese crosswalk "piyo piyo"
+    bus(){ tone(90,70,1.8,0.06,'sawtooth'); },
+    bigben(){ [0,2.2].forEach(d=>{ tone(164,163,3,0.1,'sine',d); tone(328,326,2,0.04,'sine',d); }); }
+  };
   function step(walking,dt){
-    if(!ctx||!walking) return;
-    stepAcc+=dt; chirpAcc+=dt;
-    if(stepAcc>0.55){ stepAcc=0; burst(S.stormOn?900:600,0.12,0.12,'lowpass'); }
-    if(chirpAcc>5+Math.random()*6){ chirpAcc=0; if(!S.stormOn) chirp(); }
+    if(!ctx||!scape) return;
+    if(walking){
+      stepAcc+=dt;
+      if(stepAcc>0.55){ stepAcc=0;
+        const kind = S.stormOn ? 'wet' : scape.steps;
+        if(kind==='pavement') burst(2200,0.05,0.1,'bandpass',2);
+        else if(kind==='gravel') burst(1600,0.1,0.12,'bandpass',1);
+        else if(kind==='sand') burst(500,0.14,0.08,'lowpass');
+        else if(kind==='wet') burst(900,0.12,0.12,'lowpass');
+        else burst(600,0.12,0.12,'lowpass');
+      }
+    }
+    if(S.stormOn) return;
+    scape.events.forEach(([name,every],i)=>{
+      timers[i]=(timers[i]||0)+dt;
+      if(timers[i] > every*(0.7+Math.random()*0.6)){ timers[i]=0; FX[name] && FX[name](); }
+    });
   }
   function thunder(){ if(!ctx) return; burst(160,2.8,0.9,'lowpass'); setTimeout(()=>burst(90,2.2,0.6,'lowpass'),300); }
   function ping(){ tone(880,1320,0.18,0.06,'triangle'); }
@@ -865,6 +949,7 @@ const Sound = (()=>{
       case 'growl': { const o=ctx.createOscillator(),g=ctx.createGain(),f=ctx.createBiquadFilter(); o.type='sawtooth'; o.frequency.value=70; f.type='lowpass'; f.frequency.value=300;
                       const t=ctx.currentTime; g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.35,t+0.3); g.gain.exponentialRampToValueAtTime(0.0001,t+1.6);
                       o.connect(f); f.connect(g); g.connect(master); o.start(t); o.stop(t+1.7); break; }
+      case 'wind': burst(420,1.8,0.3,'lowpass'); break;
       default: burst(500,1.5,0.2,'lowpass');
     }
   }
