@@ -30,7 +30,7 @@ const WALK_TOOL = {
             cat: { type: 'string' }, emoji: { type: 'string' }, name: { type: 'string' },
             wiki: { type: 'string' }, q: { type: 'string' },
             call: { type: 'string' }, easyCall: { type: 'string' }, reveal: { type: 'string' },
-            senses: { type: 'object', properties: { see:{type:'string'}, smell:{type:'string'}, hear:{type:'string'}, touch:{type:'string'}, taste:{type:'string'} } },
+            senses: { type: 'object', properties: { see:{type:'string'}, smell:{type:'string'}, hear:{type:'string'}, touch:{type:'string'}, why:{type:'string'} } },
             learn: { type: 'array', items: { type: 'array', items: { type: 'string' } } },
             wow: { type: 'string' },
             choice: { type: 'object', properties: {
@@ -71,8 +71,8 @@ Events: 9 of type "find", 2 of type "surprise", 1 of type "false" (placed 3rd).
 Every find/surprise event:
 {"id":"short-id","type":"find"|"surprise","dir":"left"|"right"|"ahead"|"up"|"down"|"behind","cat":"Category · Subcategory","emoji":"one emoji","name":"Name","wiki":"Best_English_Wikipedia_article_title","q":"Google image search words",
  "call":"Mr. Paul's excited call telling them which way to look, e.g. 'Look left! ...'",
- "senses":{"see":"","smell":"","hear":"","touch":"","taste":""},
- "learn":[["Label","1-2 sentences"], ... exactly 6 rows],
+ "senses":{"see":"2 sentences","smell":"1-2 sentences","hear":"1-2 sentences","touch":"1-2 sentences","why":"Why does it...? One curious question kids would ask, then a 2-sentence plain-English answer"},
+ "learn":[["Label","2 sentences with at least one specific, true detail such as a number, date, size or name"], ... exactly 6 rows],
  "wow":"Wow...Who Knew? one surprising true fact"}
 Surprise events ALSO include:
  "easyCall":"a calmer version of the call for Easy Stroll mode",
@@ -84,7 +84,7 @@ Rules:
 - Nature places: discoveries are real animals, plants, rocks, weather and landmarks found there. Learn rows like Habitat, Diet, Superpower, Safety, How it formed.
 - Cities: landmarks, food, transit, culture and history. Learn rows like History, Architecture, Food, Culture, plus one "Say it" row with a local phrase and pronunciation if English isn't the local language.
 - Surprises are realistic safety or street-smarts moments for that place (wildlife, weather, crowds, traffic, local rules), with the safe choice clearly explained.
-- Taste: never encourage tasting wild plants, animals, rocks or water; turn it into a safety tip. Real foods may be described.
+- Be specific: if a row is labeled Height, Size, Age or Speed, give the actual number. Avoid vague filler like "it is well known".
 - Never encourage touching or feeding wildlife.
 - Vary the directions; use "behind" only for one big moment.
 - Keep everything family-friendly.
