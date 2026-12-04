@@ -1,6 +1,102 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<!-- LearnWow member pass (do not remove): gets the member pass from nusparklearnwow.com and shows the Join screen when a visitor runs out of tries -->
+<script>
+(function () {
+  if (window.__lwgate) return; window.__lwgate = 1;
+  var JOIN = "https://nusparklearnwow.com/join/", LOGIN = "https://nusparklearnwow.com/membership-login/";
+  var LW = { pass: null, vid: "" };
+  try { LW.vid = localStorage.getItem("lw_vid") || ""; if (!LW.vid) { LW.vid = (Date.now().toString(36) + Math.random().toString(36).slice(2, 12)); localStorage.setItem("lw_vid", LW.vid); } }
+  catch (e) { LW.vid = "s" + Math.random().toString(36).slice(2, 12); }
+  var okHost = /(^|\.)(nusparklearnwow|nusparkpublishing|nusparkmarketing)\.com$/;
+  var ready = new Promise(function (done) {
+    if (window.parent === window) return done();
+    var fin = false, end = function () { if (!fin) { fin = true; done(); } };
+    window.addEventListener("message", function (e) {
+      var d = e.data; if (!d || d.type !== "lw-pass") return;
+      try { if (!okHost.test(new URL(e.origin).hostname)) return; } catch (x) { return; }
+      LW.pass = d.pass || null;
+      if (d.vid && /^[a-z0-9]{6,40}$/i.test(d.vid)) LW.vid = "w" + d.vid;
+      end();
+    });
+    try { window.parent.postMessage({ type: "lw-pass-request" }, "*"); } catch (x) {}
+    setTimeout(end, 1500);
+  });
+
+  var lastAct = 0;
+  ["pointerdown", "keydown", "touchstart"].forEach(function (ev) { window.addEventListener(ev, function (e) { if (e.isTrusted) lastAct = Date.now(); }, true); });
+
+  var shown = false;
+  function show(j) {
+    if (shown) return; shown = true;
+    var reason = j && j.lwgate;
+    var title = reason === "budget" ? "You've reached this month's limit" : reason === "preview" ? "This is a members feature" : "You've used your tries";
+    var text = reason === "budget"
+      ? "Your membership has hit its monthly usage limit. It resets at the start of next month. Questions? Contact us at nusparklearnwow.com/support."
+      : "Join LearnWow to unlock all 40+ experiences. 7-day trial, then $29.99/month. Cancel anytime.";
+    var box = document.createElement("div");
+    box.setAttribute("style", "position:fixed;inset:0;z-index:2147483647;background:rgba(10,25,60,.72);display:flex;align-items:center;justify-content:center;padding:20px;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif");
+    var btn = "display:inline-block;margin:6px;padding:14px 28px;border-radius:40px;font-weight:800;font-size:17px;text-decoration:none;";
+    box.innerHTML =
+      '<div style="background:#123166;color:#fff;max-width:440px;width:100%;border-radius:22px;padding:30px 26px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.35)">' +
+      '<div style="font-size:40px;line-height:1;color:#F2B33D">&#10022;</div>' +
+      '<div style="font-size:24px;font-weight:800;margin:10px 0 8px">' + title + '</div>' +
+      '<div style="font-size:16px;line-height:1.5;opacity:.92;margin-bottom:18px">' + text + '</div>' +
+      (reason === "budget" ? "" : '<a target="_top" href="' + JOIN + '" style="' + btn + 'background:#F2B33D;color:#123166">Join Now</a>') +
+      '<a target="_top" href="' + LOGIN + '" style="' + btn + 'background:transparent;color:#fff;border:2px solid rgba(255,255,255,.6)">Member Log In</a>' +
+      '<div><button type="button" style="margin-top:10px;background:none;border:0;color:#cfd8ef;font-size:14px;cursor:pointer;text-decoration:underline">Keep looking around</button></div>' +
+      "</div>";
+    box.querySelector("button").onclick = function () { box.remove(); shown = false; };
+    (document.body || document.documentElement).appendChild(box);
+  }
+
+  // Tries left: a small note for visitors ("3 of 8 tries left"), plus a friendly heads-up on the last one.
+  var nudged = false;
+  function tries(left, total) {
+    if (!(left >= 0)) return;
+    var el = document.getElementById("lwTries");
+    if (!el) {
+      el = document.createElement("div"); el.id = "lwTries";
+      el.setAttribute("style", "position:fixed;left:12px;bottom:12px;z-index:2147483646;background:#123166;color:#fff;border:2px solid #F2B33D;border-radius:999px;padding:7px 12px 7px 14px;font:600 13px system-ui,-apple-system,Segoe UI,Roboto,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.3);display:flex;gap:8px;align-items:center");
+      (document.body || document.documentElement).appendChild(el);
+    }
+    el.innerHTML = '<span>&#10022; ' + left + (total ? ' of ' + total : '') + ' tr' + (left === 1 ? 'y' : 'ies') + ' left</span><a target="_top" href="' + JOIN + '" style="color:#F2B33D;font-weight:800;text-decoration:none">Join</a><button type="button" aria-label="Hide" style="background:none;border:0;color:#cfd8ef;font-size:15px;cursor:pointer;padding:0 0 0 2px">&times;</button>';
+    el.querySelector("button").onclick = function () { el.remove(); };
+    if (left === 1 && !nudged) {
+      nudged = true;
+      var n = document.createElement("div");
+      n.setAttribute("style", "position:fixed;left:12px;bottom:58px;z-index:2147483646;max-width:300px;background:#fff;color:#123166;border-radius:14px;padding:12px 14px;font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;box-shadow:0 10px 26px rgba(0,0,0,.3);border-top:4px solid #F2B33D");
+      n.innerHTML = '<b>One try left!</b><br>Members get every one of the 40+ experiences, with no limits. Start with a 7-day trial and cancel anytime.<div style="margin-top:8px"><a target="_top" href="' + JOIN + '" style="background:#F2B33D;color:#123166;font-weight:800;padding:7px 14px;border-radius:999px;text-decoration:none">See membership</a> <button type="button" style="background:none;border:0;color:#123166;text-decoration:underline;cursor:pointer;font-size:13px">Got it</button></div>';
+      n.querySelector("button").onclick = function () { n.remove(); };
+      (document.body || document.documentElement).appendChild(n);
+      setTimeout(function () { if (n.parentNode) n.remove(); }, 15000);
+    }
+  }
+
+  var of = window.fetch && window.fetch.bind(window);
+  if (!of) return;
+  window.fetch = function (input, init) {
+    var url = typeof input === "string" ? input : (input && input.url) || String(input || "");
+    var u; try { u = new URL(url, location.href); } catch (e) { return of(input, init); }
+    if (u.origin !== location.origin || u.pathname.indexOf("/api/") !== 0) return of(input, init);
+    var act = Date.now() - lastAct < 30000;
+    return ready.then(function () {
+      var o = {}; if (init) for (var k in init) o[k] = init[k];
+      var hd = new Headers(o.headers || (typeof input !== "string" && input && input.headers) || undefined);
+      if (LW.pass) hd.set("x-lw-pass", LW.pass);
+      hd.set("x-lw-vid", LW.vid);
+      if (act) hd.set("x-lw-act", "1");
+      o.headers = hd;
+      return of(input, o);
+    }).then(function (r) {
+      if (r.status === 402) r.clone().json().then(function (j) { if (j && j.lwgate) show(j); }).catch(function () {});
+      try { var tl = r.headers.get("x-lw-left"); if (tl !== null && r.status !== 402) tries(parseInt(tl, 10), parseInt(r.headers.get("x-lw-total") || "0", 10)); } catch (e) {}
+      return r;
+    });
+  };
+})();
+</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>An Amazing Walk | Learn...Wow!</title>
@@ -89,7 +185,8 @@ button{font-family:inherit;cursor:pointer}
 
 /* Card modal */
 .modal{position:fixed;inset:0;background:rgba(10,20,12,.6);display:none;align-items:flex-start;justify-content:center;padding:14px;overflow:auto;z-index:50}
-.card{background:#fff;border-radius:18px;max-width:640px;width:100%;overflow:hidden;margin:auto 0}
+.card{background:#fff;border-radius:18px;max-width:640px;width:100%;overflow:hidden;margin:0 auto}
+body.embedded .modal{position:absolute;min-height:100%;overflow:visible}
 .card .photo{height:260px;background:#dfe6da center/cover no-repeat;display:flex;align-items:center;justify-content:center;font-size:110px;position:relative}
 .card .credit{position:absolute;bottom:6px;right:8px;font-size:11px;background:rgba(0,0,0,.55);color:#fff;padding:2px 7px;border-radius:10px}
 .card .body{padding:14px 16px 18px}
@@ -382,7 +479,7 @@ const S = {
 };
 const $ = id => document.getElementById(id);
 const md = s => String(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
-const show = id => ['menu','setup','walk','finish'].forEach(x=>$(x).classList.toggle('hidden',x!==id));
+const show = id => { ['menu','setup','walk','finish'].forEach(x=>$(x).classList.toggle('hidden',x!==id)); if(typeof lwScrollTo==='function') lwScrollTo(0); };
 
 /* =========================================================
    PHOTOS: Wikipedia first, Serper backup, emoji fallback
@@ -671,7 +768,7 @@ async function openFind(){
     $('cChoice').innerHTML=''; $('cMain').classList.remove('hidden'); $('cDone').classList.remove('hidden');
   }
   fillCard(ev);
-  $('modal').style.display='flex'; $('modal').scrollTop=0;
+  $('modal').style.display='flex'; $('modal').scrollTop=0; cardShown();
   if(!S.found.includes(ev.id)) S.found.push(ev.id);
   renderFoundBar();
 }
@@ -713,13 +810,22 @@ function setImgNote(ev){
       .catch(()=>{ $('cImgCopied').textContent='Select the words and copy them.'; });
   };
 }
+function cardShown(){
+  if(window.parent===window) return;
+  document.body.classList.add('embedded');
+  requestAnimationFrame(()=>{ const h=document.querySelector('#modal .card').offsetHeight+40; document.body.style.minHeight=h+'px'; lwScrollTo(0); });
+}
+function cardHidden(){
+  document.body.style.minHeight='';
+  if(window.parent!==window && !$('walk').classList.contains('hidden')) lwScrollTo($('stage').getBoundingClientRect().top + window.scrollY - 10);
+}
 function closeCard(){
-  $('modal').style.display='none'; S.cardOpen=false;
+  $('modal').style.display='none'; S.cardOpen=false; cardHidden();
   if(cardEv && cardEv.storm) S.stormOn=false;
   S.active=null; cardEv=null; setLook('ahead');
   say(['Let\'s keep walking…','On we go! What\'s next?','Keep those eyes open…'][Math.floor(Math.random()*3)]);
 }
-function closeCardSilent(){ $('modal').style.display='none'; S.cardOpen=false; S.stormOn=false; cardEv=null; }
+function closeCardSilent(){ document.body.style.minHeight=''; $('modal').style.display='none'; S.cardOpen=false; S.stormOn=false; cardEv=null; }
 
 /* ---------- fork ---------- */
 function openFork(){
@@ -734,10 +840,10 @@ function openFork(){
     <div class="choice">
       ${[W().fork.a,W().fork.b].map(o=>`<button onclick="pickBranch('${o.id}')"><b>${o.emoji} ${o.label}</b><br>${o.desc}</button>`).join('')}
     </div>`;
-  $('modal').style.display='flex';
+  $('modal').style.display='flex'; cardShown();
 }
 function pickBranch(b){
-  S.branch=b; $('modal').style.display='none'; S.cardOpen=false; S.active=null; setLook('ahead');
+  S.branch=b; $('modal').style.display='none'; S.cardOpen=false; cardHidden(); S.active=null; setLook('ahead');
   const o=[W().fork.a,W().fork.b].find(x=>x.id===b); say(o.go || `The ${o.label} it is!`);
 }
 
@@ -1261,6 +1367,24 @@ wireOpts('optLen','len'); wireOpts('optMode','mode');
 $('customPlace').addEventListener('keydown',e=>{ if(e.key==='Enter') createCustomWalk(); });
 buildMenu();
 requestAnimationFrame(loop);
+
+/* =========================================================
+   WEBSITE EMBED: tell the page how tall the tool is (no inner scroll bar),
+   and ask it to scroll when a card or new screen opens
+   ========================================================= */
+function lwScrollTo(y){ if(window.parent !== window){ try{ window.parent.postMessage({ lwToolScrollY: Math.max(0, Math.round(y)) }, "*"); }catch(e){} } }
+(function(){
+  if (window.parent === window) return;
+  let last = 0;
+  const send = () => {
+    const h = Math.ceil(document.body.getBoundingClientRect().height) + 20;
+    if (Math.abs(h - last) > 4) { last = h; try { window.parent.postMessage({ lwToolHeight: h }, "*"); } catch(e){} }
+  };
+  if (window.ResizeObserver) new ResizeObserver(send).observe(document.body);
+  window.addEventListener("load", send);
+  setInterval(send, 1500);
+  send();
+})();
 </script>
 </body>
 </html>
