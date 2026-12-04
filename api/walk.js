@@ -67,13 +67,17 @@ If the place is not real, not walkable, or not appropriate for a family learning
       })
     });
     const data = await r.json();
+    if (data.type === 'error' || data.error) {
+      const why = (data.error && (data.error.message || data.error.type)) || 'unknown error';
+      return res.status(200).json({ error: 'Claude said: ' + why });
+    }
     let text = (data.content || []).filter(b => b.type === 'text').map(b => b.text).join('').trim();
     const start = text.indexOf('{'), end = text.lastIndexOf('}');
-    if (start < 0 || end < 0) return res.status(500).json({ error: 'Mr. Paul got lost mapping that walk. Try again!' });
+    if (start < 0 || end < 0) return res.status(500).json({ error: 'Mr. Paul got lost mapping that walk (no map came back). Try again!' });
     const walk = JSON.parse(text.slice(start, end + 1));
     if (walk.error) return res.status(200).json({ error: walk.error });
     return res.status(200).json({ walk });
   } catch (e) {
-    return res.status(500).json({ error: 'Mr. Paul got lost mapping that walk. Try again in a moment.' });
+    return res.status(500).json({ error: 'Mr. Paul got lost mapping that walk (' + (e && e.message ? e.message.slice(0,120) : 'unknown') + '). Try again in a moment.' });
   }
 }

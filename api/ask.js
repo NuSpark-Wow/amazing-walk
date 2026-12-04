@@ -39,6 +39,10 @@ End with one "Wow...Who Knew?" fact on its own line.`;
       })
     });
     const data = await r.json();
+    if (data.type === 'error' || data.error) {
+      const why = (data.error && (data.error.message || data.error.type)) || 'unknown error';
+      return res.status(200).json({ error: 'Claude said: ' + why });
+    }
     const answer = (data.content || []).filter(b => b.type === 'text').map(b => b.text).join('\n').trim();
     if (!answer) return res.status(500).json({ error: 'No answer came back' });
     return res.status(200).json({ answer });
