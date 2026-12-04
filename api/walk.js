@@ -6,6 +6,45 @@ export const config = { maxDuration: 120 };
 const TEMPLATES = ['forest','countryside','canyon','beach','jungle-river','desert','mountain',
   'city-tall','city-european','city-old','city-canal','city-asia','city-brick'];
 
+// Using a tool makes Claude send clean, valid JSON every time.
+const WALK_TOOL = {
+  name: 'build_walk',
+  description: 'Send the finished walk, or an error message if the place is not suitable.',
+  input_schema: {
+    type: 'object',
+    properties: {
+      error: { type: 'string', description: 'Only if the place is not real, not walkable or not family-friendly.' },
+      name: { type: 'string' },
+      template: { type: 'string', enum: TEMPLATES },
+      briefing: { type: 'string' },
+      weather: { type: 'array', items: { type: 'string' } },
+      askExample: { type: 'string' },
+      events: {
+        type: 'array',
+        items: {
+          type: 'object',
+          properties: {
+            id: { type: 'string' },
+            type: { type: 'string', enum: ['find', 'surprise', 'false'] },
+            dir: { type: 'string', enum: ['left', 'right', 'ahead', 'up', 'down', 'behind'] },
+            cat: { type: 'string' }, emoji: { type: 'string' }, name: { type: 'string' },
+            wiki: { type: 'string' }, q: { type: 'string' },
+            call: { type: 'string' }, easyCall: { type: 'string' }, reveal: { type: 'string' },
+            senses: { type: 'object', properties: { see:{type:'string'}, smell:{type:'string'}, hear:{type:'string'}, touch:{type:'string'}, taste:{type:'string'} } },
+            learn: { type: 'array', items: { type: 'array', items: { type: 'string' } } },
+            wow: { type: 'string' },
+            choice: { type: 'object', properties: {
+              q: { type: 'string' },
+              options: { type: 'array', items: { type: 'object', properties: { t:{type:'string'}, ok:{type:'boolean'}, why:{type:'string'} } } }
+            } }
+          },
+          required: ['type', 'dir', 'call']
+        }
+      }
+    }
+  }
+};
+
 export default async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
@@ -19,7 +58,7 @@ export default async function handler(req, res) {
   if (place.length < 2) return res.status(400).json({ error: 'Please type a place to walk.' });
 
   const system = `You are Mr. Paul, the friendly guide of "An Amazing Walk," a Learn...Wow! walking adventure for curious kids and adults.
-Build a walk through the place the visitor names. Return ONLY valid JSON (no markdown, no commentary) in exactly this shape:
+Build a walk through the place the visitor names. Send it with the build_walk tool, in exactly this shape:
 {
  "name": "short walk name, e.g. 'Yellowstone National Park'",
  "template": one of ${JSON.stringify(TEMPLATES)} (pick the closest look for the scenery),
@@ -49,7 +88,7 @@ Rules:
 - Never encourage touching or feeding wildlife.
 - Vary the directions; use "behind" only for one big moment.
 - Keep everything family-friendly.
-If the place is not real, not walkable, or not appropriate for a family learning tool, return {"error":"a short friendly sentence suggesting a real place instead"}.`;
+If the place is not real, not walkable, or not appropriate for a family learning tool, send only the "error" field with a short friendly sentence suggesting a real place instead.`;
 
   try {
     const r = await fetch('https://api.anthropic.com/v1/messages', {
@@ -61,9 +100,11 @@ If the place is not real, not walkable, or not appropriate for a family learning
       },
       body: JSON.stringify({
         model: process.env.WALK_MODEL || process.env.ANTHROPIC_MODEL || 'claude-haiku-5-5',
-        max_tokens: 9000,
+        max_tokens: 16000,
         system,
-        messages: [{ role: 'user', content: `Build a walk through: ${place}` }]
+        tools: [WALK_TOOL],
+        tool_choice: { type: 'tool', name: 'build_walk' },
+        messages: [{ role: 'user', content: `Build a walk through: ${place}. Send it using the build_walk tool.` }]
       })
     });
     const data = await r.json();
@@ -71,11 +112,12 @@ If the place is not real, not walkable, or not appropriate for a family learning
       const why = (data.error && (data.error.message || data.error.type)) || 'unknown error';
       return res.status(200).json({ error: 'Claude said: ' + why });
     }
-    let text = (data.content || []).filter(b => b.type === 'text').map(b => b.text).join('').trim();
-    const start = text.indexOf('{'), end = text.lastIndexOf('}');
-    if (start < 0 || end < 0) return res.status(500).json({ error: 'Mr. Paul got lost mapping that walk (no map came back). Try again!' });
-    const walk = JSON.parse(text.slice(start, end + 1));
+    if (data.stop_reason === 'max_tokens') return res.status(200).json({ error: 'That walk was too big to map in one go. Try a smaller or more specific place!' });
+    const tool = (data.content || []).find(b => b.type === 'tool_use' && b.name === 'build_walk');
+    const walk = tool && tool.input;
+    if (!walk) return res.status(500).json({ error: 'Mr. Paul got lost mapping that walk (no map came back). Try again!' });
     if (walk.error) return res.status(200).json({ error: walk.error });
+    if (!Array.isArray(walk.events) || walk.events.length < 5) return res.status(200).json({ error: 'Mr. Paul couldn\'t find enough to discover there. Try another place!' });
     return res.status(200).json({ walk });
   } catch (e) {
     return res.status(500).json({ error: 'Mr. Paul got lost mapping that walk (' + (e && e.message ? e.message.slice(0,120) : 'unknown') + '). Try again in a moment.' });
