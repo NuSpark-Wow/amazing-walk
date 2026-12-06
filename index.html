@@ -771,9 +771,35 @@ function wireOpts(boxId,key){
 /* =========================================================
    WALK
    ========================================================= */
+/* every walk is shuffled fresh: a random mix and order of discoveries each time */
+function shuffleArr(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
 function buildEvents(){
-  let list = W().events.filter(e=> S.len==='long' ? true : e.short);
-  return list; // branch filtering happens live, after the fork
+  const all = W().events, long = S.len==='long';
+  const fork = all.find(e=>e.type==='fork');
+  const main = all.filter(e=>!e.branch && e.type!=='fork');
+  // how many a Short Walk normally has (same length as before, just a different mix)
+  const shortCount = all.filter(e=>e.short && !e.branch && e.type!=='fork').length;
+  let pool = shuffleArr(main.slice());
+  if(!long){
+    // keep the same kinds of moments: a false alarm and the surprises, then fill with random finds
+    const want = {false: all.filter(e=>e.short&&!e.branch&&e.type==='false').length, surprise: all.filter(e=>e.short&&!e.branch&&e.type==='surprise').length};
+    const picked=[];
+    ['false','surprise'].forEach(t=>{ pool.filter(e=>e.type===t).slice(0,want[t]).forEach(e=>picked.push(e)); });
+    pool.filter(e=>e.type==='find').slice(0, Math.max(0, shortCount-picked.length)).forEach(e=>picked.push(e));
+    pool = shuffleArr(picked);
+  }
+  // always open with a real find (not a false alarm or a surprise)
+  const fi = pool.findIndex(e=>e.type==='find'); if(fi>0){ const f=pool.splice(fi,1)[0]; pool.unshift(f); }
+  // never two false alarms in a row
+  for(let i=1;i<pool.length;i++){ if(pool[i].type==='false' && pool[i-1].type==='false'){ const k=pool.findIndex((e,j)=>j>i&&e.type!=='false'); if(k>0){ const t=pool[i]; pool[i]=pool[k]; pool[k]=t; } } }
+  if(!fork) return pool;
+  // a fork in the trail: put it about a third of the way in, with each path's finds right after it
+  const ids = forkIds(), branchEvs=[];
+  ids.forEach(b=>{ let evs = shuffleArr(all.filter(e=>e.branch===b));
+    if(!long) evs = evs.slice(0, Math.max(1, all.filter(e=>e.branch===b && e.short).length));
+    branchEvs.push(...evs); });
+  const at = Math.max(1, Math.round(pool.length*0.35));
+  return pool.slice(0,at).concat([fork], branchEvs, pool.slice(at));
 }
 function startWalk(){
   Sound.init();
