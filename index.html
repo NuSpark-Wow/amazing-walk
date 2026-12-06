@@ -319,10 +319,16 @@ body.embedded .modal{position:absolute;min-height:100%;overflow:visible}
         <button class="opt" data-v="adventure"><b>Adventure</b>Surprises! You decide what to do</button>
       </div>
 
-      <h3>3. Pick 3 things to bring</h3>
+      <h3>3. How do you want to see your walk?</h3>
+      <div class="opts" id="optView">
+        <button class="opt on" data-v="side"><b>🚶 Side View</b>Watch yourself walk along the trail</button>
+        <button class="opt" data-v="eyes"><b>👀 Eyes View</b>The screen is your eyes. See both sides as you walk</button>
+      </div>
+
+      <h3>4. Pick 3 things to bring</h3>
       <div class="opts six" id="optPack"></div>
 
-      <h3>4. 🔊 Background sounds</h3>
+      <h3>5. 🔊 Background sounds</h3>
       <select id="optSound" style="display:block;width:100%;max-width:420px;border:2px solid #dfe5da;border-radius:10px;padding:10px;font-family:inherit;font-size:15px;margin:4px 0 14px;background:#fbfcf9"></select>
 
       <button class="big" onclick="startWalk()">Start Walking →</button>
@@ -520,7 +526,7 @@ const branchName = id => { const f=W()&&W().fork; if(!f) return ''; return f.a.i
    STATE
    ========================================================= */
 const S = {
-  walk:null, len:'short', mode:'easy', pack:[], weather:'',
+  walk:null, len:'short', mode:'easy', view:'side', pack:[], weather:'',
   events:[], t:0, dur:360, speed:1, paused:false, running:false,
   idx:0, active:null, looking:'ahead', branch:null,
   found:[], missed:[], choices:{}, dist:0, cardOpen:false, imgs:{}
@@ -1227,9 +1233,12 @@ function shade(hex,amt){ // darken (amt<0) or lighten (amt>0)
 function draw(now){
   if($('walk').classList.contains('hidden') || !S.walk) return;
   const sc = W().scene, storm = S.stormOn, d = S.dist;
-  drawSky(sc, storm);
-  if(sc.kind==='city') drawCity(sc, d, storm); else drawNature(sc, d, storm);
-  drawWalker(SW*0.3, sc.kind==='city' ? SH*0.83 : SH*0.86, now);
+  if(S.view==='eyes'){ drawEyes(now); }
+  else {
+    drawSky(sc, storm);
+    if(sc.kind==='city') drawCity(sc, d, storm); else drawNature(sc, d, storm);
+    drawWalker(SW*0.3, sc.kind==='city' ? SH*0.83 : SH*0.86, now);
+  }
   if((/Mist|Fog/.test(S.weather)) && !storm){ cx.fillStyle='rgba(255,255,255,.28)'; cx.fillRect(0,SH*0.35,SW,SH*0.3); }
   if(storm || /Rain|Drizzle|Showers/.test(S.weather)) drawRain(storm);
   else rain=[];
@@ -1336,40 +1345,46 @@ function drawLayer(type, off, base, scale, color, seed, sc){
   for(let i=st-1;i<st+n;i++){
     const x=i*gap-off+rnd(i+seed)*gap*0.35;
     let t=type; if(t==='mixed') t = rnd(i+5)<0.5?'oaks':'bigpine';
-    if(t==='pines'||t==='firs'){
-      const h=(60+rnd(i*3+seed)*50)*s;
-      cx.fillStyle=color; cx.beginPath(); cx.moveTo(x,base-h); cx.lineTo(x-h*0.32,base); cx.lineTo(x+h*0.32,base); cx.fill();
-      if(t==='firs'){ cx.fillStyle='rgba(255,255,255,.85)'; cx.beginPath(); cx.moveTo(x,base-h); cx.lineTo(x-h*0.1,base-h*0.7); cx.lineTo(x+h*0.1,base-h*0.7); cx.fill(); }
-    } else if(t==='oaks'){
-      cx.fillStyle='#5a3e2b'; cx.fillRect(x-7*s,base-90*s,14*s,90*s);
-      cx.fillStyle=color;
-      [[0,-120,48],[-30,-100,36],[30,-100,38],[0,-150,34]].forEach(([dx,dy,r])=>{ cx.beginPath(); cx.arc(x+dx*s,base+dy*s,r*s,0,7); cx.fill(); });
-    } else if(t==='bigpine'){
-      cx.fillStyle='#4a3424'; cx.fillRect(x-5*s,base-30*s,10*s,30*s);
-      cx.fillStyle=shade(color,-0.2);
-      for(let k=0;k<3;k++){ const w=(60-k*14)*s, y=base-30*s-k*38*s; cx.beginPath(); cx.moveTo(x,y-60*s); cx.lineTo(x-w,y); cx.lineTo(x+w,y); cx.fill(); }
-    } else if(t==='cactus'){
-      const h=(70+rnd(i+9)*60)*s; cx.fillStyle=color; cx.lineCap='round';
-      cx.strokeStyle=color; cx.lineWidth=16*s; cx.beginPath(); cx.moveTo(x,base); cx.lineTo(x,base-h); cx.stroke();
-      cx.lineWidth=11*s; cx.beginPath(); cx.moveTo(x,base-h*0.45); cx.lineTo(x-22*s,base-h*0.45); cx.lineTo(x-22*s,base-h*0.75); cx.stroke();
-      if(rnd(i+2)<0.7){ cx.beginPath(); cx.moveTo(x,base-h*0.6); cx.lineTo(x+20*s,base-h*0.6); cx.lineTo(x+20*s,base-h*0.85); cx.stroke(); }
-      cx.lineCap='butt';
-    } else if(t==='palms'){
-      const h=(120+rnd(i+4)*50)*s, lean=(rnd(i)-0.5)*30*s;
-      cx.strokeStyle='#8a6a45'; cx.lineWidth=9*s; cx.beginPath(); cx.moveTo(x,base); cx.quadraticCurveTo(x+lean*0.3,base-h*0.5,x+lean,base-h); cx.stroke();
-      cx.strokeStyle=color; cx.lineWidth=6*s;
-      for(let k=0;k<6;k++){ const a=Math.PI*(1.05+k*0.18); cx.beginPath(); cx.moveTo(x+lean,base-h);
-        cx.quadraticCurveTo(x+lean+Math.cos(a)*30*s, base-h+Math.sin(a)*30*s-10*s, x+lean+Math.cos(a)*55*s, base-h+Math.sin(a)*40*s+25*s); cx.stroke(); }
-    } else if(t==='jungle'){
-      cx.fillStyle='#4a3a28'; cx.fillRect(x-6*s,base-110*s,12*s,110*s);
-      cx.fillStyle=color;
-      [[0,-130,40],[-34,-110,34],[34,-112,36],[-14,-160,30],[20,-150,32]].forEach(([dx,dy,r])=>{ cx.beginPath(); cx.arc(x+dx*s,base+dy*s,r*s,0,7); cx.fill(); });
-      cx.strokeStyle=shade(color,-0.25); cx.lineWidth=2*s;
-      for(let k=0;k<3;k++){ cx.beginPath(); cx.moveTo(x+(k*20-20)*s,base-110*s); cx.quadraticCurveTo(x+(k*20-14)*s,base-60*s,x+(k*20-22)*s,base-20*s); cx.stroke(); }
-    } else if(t==='rocks'){
-      const r=(18+rnd(i+1)*22)*s; cx.fillStyle=color;
-      cx.beginPath(); cx.ellipse(x,base-r*0.55,r*1.3,r*0.75,0,Math.PI,0); cx.fill();
-    }
+    drawThing(t, x, base, s, color, i, seed);
+  }
+}
+
+/* one tree / cactus / palm / rock, s = size scale (shared by Side View and Eyes View) */
+function drawThing(t, x, base, s, color, i, seed){
+  seed = seed||0;
+  if(t==='pines'||t==='firs'){
+    const h=(60+rnd(i*3+seed)*50)*s;
+    cx.fillStyle=color; cx.beginPath(); cx.moveTo(x,base-h); cx.lineTo(x-h*0.32,base); cx.lineTo(x+h*0.32,base); cx.fill();
+    if(t==='firs'){ cx.fillStyle='rgba(255,255,255,.85)'; cx.beginPath(); cx.moveTo(x,base-h); cx.lineTo(x-h*0.1,base-h*0.7); cx.lineTo(x+h*0.1,base-h*0.7); cx.fill(); }
+  } else if(t==='oaks'){
+    cx.fillStyle='#5a3e2b'; cx.fillRect(x-7*s,base-90*s,14*s,90*s);
+    cx.fillStyle=color;
+    [[0,-120,48],[-30,-100,36],[30,-100,38],[0,-150,34]].forEach(([dx,dy,r])=>{ cx.beginPath(); cx.arc(x+dx*s,base+dy*s,r*s,0,7); cx.fill(); });
+  } else if(t==='bigpine'){
+    cx.fillStyle='#4a3424'; cx.fillRect(x-5*s,base-30*s,10*s,30*s);
+    cx.fillStyle=shade(color,-0.2);
+    for(let k=0;k<3;k++){ const w=(60-k*14)*s, y=base-30*s-k*38*s; cx.beginPath(); cx.moveTo(x,y-60*s); cx.lineTo(x-w,y); cx.lineTo(x+w,y); cx.fill(); }
+  } else if(t==='cactus'){
+    const h=(70+rnd(i+9)*60)*s; cx.fillStyle=color; cx.lineCap='round';
+    cx.strokeStyle=color; cx.lineWidth=16*s; cx.beginPath(); cx.moveTo(x,base); cx.lineTo(x,base-h); cx.stroke();
+    cx.lineWidth=11*s; cx.beginPath(); cx.moveTo(x,base-h*0.45); cx.lineTo(x-22*s,base-h*0.45); cx.lineTo(x-22*s,base-h*0.75); cx.stroke();
+    if(rnd(i+2)<0.7){ cx.beginPath(); cx.moveTo(x,base-h*0.6); cx.lineTo(x+20*s,base-h*0.6); cx.lineTo(x+20*s,base-h*0.85); cx.stroke(); }
+    cx.lineCap='butt';
+  } else if(t==='palms'){
+    const h=(120+rnd(i+4)*50)*s, lean=(rnd(i)-0.5)*30*s;
+    cx.strokeStyle='#8a6a45'; cx.lineWidth=9*s; cx.beginPath(); cx.moveTo(x,base); cx.quadraticCurveTo(x+lean*0.3,base-h*0.5,x+lean,base-h); cx.stroke();
+    cx.strokeStyle=color; cx.lineWidth=6*s;
+    for(let k=0;k<6;k++){ const a=Math.PI*(1.05+k*0.18); cx.beginPath(); cx.moveTo(x+lean,base-h);
+      cx.quadraticCurveTo(x+lean+Math.cos(a)*30*s, base-h+Math.sin(a)*30*s-10*s, x+lean+Math.cos(a)*55*s, base-h+Math.sin(a)*40*s+25*s); cx.stroke(); }
+  } else if(t==='jungle'){
+    cx.fillStyle='#4a3a28'; cx.fillRect(x-6*s,base-110*s,12*s,110*s);
+    cx.fillStyle=color;
+    [[0,-130,40],[-34,-110,34],[34,-112,36],[-14,-160,30],[20,-150,32]].forEach(([dx,dy,r])=>{ cx.beginPath(); cx.arc(x+dx*s,base+dy*s,r*s,0,7); cx.fill(); });
+    cx.strokeStyle=shade(color,-0.25); cx.lineWidth=2*s;
+    for(let k=0;k<3;k++){ cx.beginPath(); cx.moveTo(x+(k*20-20)*s,base-110*s); cx.quadraticCurveTo(x+(k*20-14)*s,base-60*s,x+(k*20-22)*s,base-20*s); cx.stroke(); }
+  } else if(t==='rocks'){
+    const r=(18+rnd(i+1)*22)*s; cx.fillStyle=color;
+    cx.beginPath(); cx.ellipse(x,base-r*0.55,r*1.3,r*0.75,0,Math.PI,0); cx.fill();
   }
 }
 
@@ -1486,6 +1501,158 @@ function drawLandmark(type, x, dim){
   }
 }
 
+/* =========================================================
+   EYES VIEW — the screen is your eyes. You walk forward
+   down the middle and see both sides of the walk.
+   (Side View is the original left-to-right walker.)
+   ========================================================= */
+const EYE = { h:1.6, near:0.6, far:70, unit:0.05 };   // meters; unit = 1 drawing unit in meters
+function eyeCam(now){
+  const walking = S.running && !S.paused && !S.cardOpen && !(S.active&&S.active.looked);
+  const bob = walking ? Math.sin(now/170*S.speed)*SH*0.006 : 0;
+  return { z:S.dist*0.025, H:SH*0.5+bob, VX:SW/2, f:SH*0.9 };
+}
+// world point (x = left/right, y = up, z = ahead) -> screen
+function eyeP(c,x,y,z){ return [c.VX + x*c.f/z, c.H + (EYE.h-y)*c.f/z]; }
+function eyeFade(z){ return z>EYE.far*0.6 ? Math.max(0,1-(z-EYE.far*0.6)/(EYE.far*0.4)) : 1; }
+// a flat strip on the ground from side xa to xb, all the way to the horizon
+function eyeStrip(c,xa,xb,color){
+  const n=EYE.near, f=400, a=eyeP(c,xa,0,n), b=eyeP(c,xb,0,n), af=eyeP(c,xa,0,f), bf=eyeP(c,xb,0,f);
+  cx.fillStyle=color; cx.beginPath(); cx.moveTo(a[0],a[1]); cx.lineTo(af[0],af[1]); cx.lineTo(bf[0],bf[1]); cx.lineTo(b[0],b[1]); cx.fill();
+}
+// things that repeat along the walk: calls fn(index, zFromYou) far to near
+function eyeRow(c,gap,seed,fn){
+  const first=Math.floor((c.z+EYE.near)/gap), last=Math.floor((c.z+EYE.far)/gap);
+  for(let i=last;i>=first;i--){
+    const z=i*gap+rnd(i+seed)*gap*0.4-c.z;
+    if(z<EYE.near || z>EYE.far) continue;
+    cx.globalAlpha=eyeFade(z); fn(i,z); cx.globalAlpha=1;
+  }
+}
+
+function drawEyes(now){
+  const sc=W().scene, storm=S.stormOn, c=eyeCam(now);
+  drawSky(sc, storm);
+  if(sc.kind==='city') drawEyesCity(sc,c,storm); else drawEyesNature(sc,c,storm);
+}
+
+/* ---------------- EYES: NATURE ---------------- */
+function drawEyesNature(sc,c,storm){
+  const dim = col => storm ? shade(col,-0.35) : col;
+  const water = sc.far==='ocean' || sc.far==='river';
+  // far scenery sits on the horizon and stays put (it is far away)
+  const lift = {mesas:0.22, peaks:0.16, desertpeaks:0.16, river:0.07}[sc.far] ?? 0.03;
+  cx.save(); cx.translate(0, c.H - SH*0.5 - SH*lift);
+  if(sc.far==='ocean'){ cx.fillStyle=dim('#2f7fb5'); cx.fillRect(0,SH*0.5+SH*lift-SH*0.03,SW,SH*0.03); }
+  else drawFar(sc, 0, dim);
+  cx.restore();
+  // ground
+  cx.fillStyle=dim(sc.ground||'#5b7d3e'); cx.fillRect(0,c.H,SW,SH-c.H);
+  // water on the right (beach ocean, Amazon river)
+  if(water){
+    eyeStrip(c, 3.2, 400, dim(sc.far==='ocean'?'#2f7fb5':'#9c7a4a'));
+    cx.strokeStyle='rgba(255,255,255,'+(sc.far==='ocean'?0.6:0.25)+')'; cx.lineWidth=2;
+    eyeRow(c,3,51,(i,z)=>{ const a=eyeP(c,3.4+rnd(i)*2,0,z), b=eyeP(c,3.4+rnd(i)*2+2.5,0,z); cx.beginPath(); cx.moveTo(a[0],a[1]); cx.lineTo(b[0],b[1]); cx.stroke(); });
+    if(sc.far==='ocean'){ cx.fillStyle='rgba(255,255,255,.8)'; eyeRow(c,1.2,52,(i,z)=>{ const p=eyeP(c,3.2,0,z), q=eyeP(c,3.6,0,z); cx.fillRect(p[0],p[1]-1,Math.max(2,q[0]-p[0]),Math.max(2,c.f/z*0.06)); }); }
+  }
+  // the path you walk on, running straight ahead
+  eyeStrip(c,-1.2,1.2,dim(sc.path||'#a88a5f'));
+  cx.fillStyle='rgba(60,45,30,.28)';
+  eyeRow(c,0.6,3,(i,z)=>{ const p=eyeP(c,(rnd(i*7)-0.5)*2,0,z), k=c.f/z; cx.fillRect(p[0],p[1],Math.max(1,k*0.12),Math.max(1,k*0.05)); });
+  // little plants along both edges of the path
+  const pc = dim(sc.plants==='ferns'?'#4e8a3a':sc.plants==='grass'?'#7a9b45':'#8d7c6a');
+  [-1,1].forEach(side=>{ if(water && side===1 && sc.plants!=='shells') return;
+    eyeRow(c,0.9,side>0?17:13,(i,z)=>{ const x=side*(1.35+rnd(i+side)*0.8), p=eyeP(c,x,0,z), k=c.f/z*0.012;
+      if(sc.plants==='ferns'||sc.plants==='grass'){ cx.fillStyle=pc; cx.beginPath(); cx.moveTo(p[0],p[1]); cx.quadraticCurveTo(p[0]-8*k,p[1]-22*k,p[0]-14*k,p[1]-30*k); cx.quadraticCurveTo(p[0]-2*k,p[1]-18*k,p[0]+2*k,p[1]); cx.moveTo(p[0]+4*k,p[1]); cx.quadraticCurveTo(p[0]+12*k,p[1]-20*k,p[0]+18*k,p[1]-28*k); cx.quadraticCurveTo(p[0]+8*k,p[1]-14*k,p[0]+8*k,p[1]); cx.fill(); }
+      else { cx.fillStyle = sc.plants==='shells' ? ['#f4e1c6','#f0c4b0','#ffffff'][i%3] : dim(['#8d7c6a','#a8988a','#6f6458'][i%3]); cx.beginPath(); cx.ellipse(p[0],p[1],7*k,4*k,0,0,7); cx.fill(); }
+    });
+  });
+  // trees, cactus, rocks on BOTH sides (water side stays open)
+  const layers=[];
+  if(sc.mid && sc.mid!=='none') layers.push({type:sc.mid, color:dim(sc.midColor||'#3f6e4b'), min:7, span:7, gap:3.2, seed:11});
+  if(sc.near && sc.near!=='none') layers.push({type:sc.near, color:dim(sc.nearColor||'#3b7a3f'), min:sc.near==='rocks'?4:2.4, span:3.5, gap:sc.near==='rocks'?5:3.6, seed:77});
+  // gather everything, then paint far to near so close things cover far things
+  const items=[];
+  layers.forEach(L=>[-1,1].forEach(side=>{
+    if(water && side===1) return;
+    const first=Math.floor((c.z+EYE.near)/L.gap), last=Math.floor((c.z+EYE.far)/L.gap);
+    for(let i=first;i<=last;i++){
+      const seed=L.seed+(side>0?500:0), z=i*L.gap+rnd(i+seed)*L.gap*0.5-c.z;
+      if(z<EYE.near+0.4 || z>EYE.far) continue;
+      let t=L.type; if(t==='mixed') t = rnd(i+5+seed)<0.5?'oaks':'bigpine';
+      items.push({t, z, x:side*(L.min+rnd(i*3+seed)*L.span), color:L.color, i, seed});
+    }
+  }));
+  items.sort((a,b)=>b.z-a.z).forEach(o=>{
+    const p=eyeP(c,o.x,0,o.z); cx.globalAlpha=eyeFade(o.z);
+    drawThing(o.t, p[0], p[1], c.f/o.z*EYE.unit, o.color, o.i, o.seed); cx.globalAlpha=1;
+  });
+}
+
+/* ---------------- EYES: CITY ---------------- */
+function drawEyesCity(sc,c,storm){
+  const dim = col => storm ? shade(col,-0.3) : col;
+  const pal = sc.palette || ['#c9b79c','#b8a488','#d6c6aa'];
+  const venice = sc.style==='venice', tall = sc.style==='tall'||sc.style==='tokyo';
+  // distant skyline and the landmark at the end of the street
+  cx.fillStyle=dim(sc.farColor||'#9aa8b8');
+  for(let i=0;i<14;i++){ const w=SW*0.035, x=c.VX-SW*0.25+i*SW*0.036, h=(tall?40+rnd(i)*60:12+rnd(i)*20)*(SH/380); cx.fillRect(x,c.H-h,w,h); }
+  cx.save(); cx.translate(0, c.H - SH*0.62); cx.translate(c.VX, SH*0.62); cx.scale(0.7,0.7); cx.translate(-c.VX, -SH*0.62); drawLandmark(sc.landmark, c.VX, dim); cx.restore();
+  // street surface: walkway in the middle, curbs, then road or canal at the sides
+  cx.fillStyle=dim(sc.sidewalk||'#b9b4ab'); cx.fillRect(0,c.H,SW,SH-c.H);
+  if(venice){ eyeStrip(c,2.6,6.6,dim('#2e7f8f')); }
+  else { eyeStrip(c,-6.6,-2.8,dim('#4b4f55')); eyeStrip(c,2.8,6.6,dim('#4b4f55')); }
+  // paving lines coming toward you (this is what makes it feel like walking)
+  cx.strokeStyle='rgba(0,0,0,.13)'; cx.lineWidth=1;
+  eyeRow(c,1.5,0,(i,z)=>{ const a=eyeP(c,-2.6,0,z), b=eyeP(c,2.6,0,z); cx.beginPath(); cx.moveTo(a[0],a[1]); cx.lineTo(b[0],b[1]); cx.stroke(); });
+  if(!venice){ cx.fillStyle=sc.style==='london'||sc.style==='tokyo'?'#f2f2f2':'#f2d06b';
+    [-4.7,4.7].forEach(x=>eyeRow(c,4,9,(i,z)=>{ const a=eyeP(c,x-0.06,0,z), b=eyeP(c,x+0.06,0,z+1.6), w=Math.max(1,b[0]-a[0]);
+      cx.beginPath(); cx.moveTo(a[0],a[1]); cx.lineTo(eyeP(c,x+0.06,0,z)[0],a[1]); cx.lineTo(b[0],b[1]); cx.lineTo(eyeP(c,x-0.06,0,z+1.6)[0],b[1]); cx.fill(); })); }
+  else { cx.strokeStyle='rgba(255,255,255,.35)'; cx.lineWidth=2;
+    eyeRow(c,2.2,31,(i,z)=>{ const a=eyeP(c,3+rnd(i)*2,0,z), b=eyeP(c,3.8+rnd(i)*2,0,z); cx.beginPath(); cx.moveTo(a[0],a[1]); cx.lineTo(b[0],b[1]); cx.stroke(); }); }
+  // building fronts on BOTH sides of the street
+  const gap=7, X=6.6, hBase={tall:22, tokyo:18, paris:16, rome:13, venice:12, london:15}[sc.style]||16;
+  [-1,1].forEach(side=>{
+    const first=Math.floor((c.z+EYE.near)/gap)-1, last=Math.floor((c.z+EYE.far)/gap);
+    for(let i=last;i>=first;i--){
+      const seed=side>0?300:0, z1=Math.max(EYE.near,i*gap-c.z), z2=(i+1)*gap-c.z-0.15;
+      if(z2<=EYE.near || z1>EYE.far) continue;
+      const h=hBase+rnd(i+21+seed)*(tall?18:5), x=side*X;
+      const col=dim(pal[Math.floor(rnd(i+8+seed)*pal.length)]);
+      cx.globalAlpha=eyeFade(z1);
+      const a=eyeP(c,x,0,z1), b=eyeP(c,x,h,z1), d2=eyeP(c,x,h,z2), e=eyeP(c,x,0,z2);
+      cx.fillStyle=col; cx.beginPath(); cx.moveTo(a[0],a[1]); cx.lineTo(b[0],b[1]); cx.lineTo(d2[0],d2[1]); cx.lineTo(e[0],e[1]); cx.fill();
+      // roof edge
+      cx.fillStyle=dim(sc.style==='paris'?'#6f7a86':sc.style==='rome'||sc.style==='venice'?'#a5482e':shade(pal[0],-0.35));
+      const r1=eyeP(c,x,h+0.6,z1), r2=eyeP(c,x,h+0.6,z2); cx.beginPath(); cx.moveTo(b[0],b[1]); cx.lineTo(r1[0],r1[1]); cx.lineTo(r2[0],r2[1]); cx.lineTo(d2[0],d2[1]); cx.fill();
+      // windows (skip tiny far ones)
+      if(c.f/z1 > 6){
+        const cols=3, rows=Math.floor((h-1.5)/3);
+        for(let r=0;r<rows;r++) for(let k=0;k<cols;k++){
+          const wz1=i*gap+0.8+k*(gap-0.8)/cols-c.z, wz2=wz1+1.3; if(wz1<EYE.near) continue;
+          const y1=1.8+r*3, y2=y1+1.6;
+          const lit=rnd(i*13+r*5+k+seed);
+          cx.fillStyle = sc.style==='tokyo' && lit<0.25 ? ['#ff4f8b','#3fd2ff','#ffe14f'][Math.floor(rnd(i+r+k)*3)] : dim(lit<0.35?'#fdf2c4':'#53606d');
+          const p1=eyeP(c,x,y1,wz1), p2=eyeP(c,x,y2,wz1), p3=eyeP(c,x,y2,wz2), p4=eyeP(c,x,y1,wz2);
+          cx.beginPath(); cx.moveTo(p1[0],p1[1]); cx.lineTo(p2[0],p2[1]); cx.lineTo(p3[0],p3[1]); cx.lineTo(p4[0],p4[1]); cx.fill();
+        }
+      }
+      cx.globalAlpha=1;
+    }
+  });
+  // street trees and lamps on both curbs
+  const items=[];
+  [-1,1].forEach(side=>{ const first=Math.floor((c.z+EYE.near)/9), last=Math.floor((c.z+EYE.far)/9);
+    for(let i=first;i<=last;i++){ const z=i*9+(side>0?4.5:0)-c.z; if(z<EYE.near+0.4||z>EYE.far) continue; items.push({side,i,z}); } });
+  items.sort((a,b)=>b.z-a.z).forEach(o=>{
+    const x = o.side*(venice&&o.side>0?2.4:2.6), p=eyeP(c,x,0,o.z), k=c.f/o.z; cx.globalAlpha=eyeFade(o.z);
+    if(sc.trees && o.i%2===0){ drawThing('oaks', p[0], p[1], k*0.035, dim(sc.treeColor||'#4f8a3f'), o.i, 0); }
+    else { cx.fillStyle='#2b2b2b'; cx.fillRect(p[0]-k*0.05,p[1]-k*4,Math.max(1,k*0.1),k*4);
+      cx.fillStyle=S.stormOn?'#fff3b0':'#e8d9a0'; cx.beginPath(); cx.arc(p[0],p[1]-k*4.1,Math.max(1.5,k*0.16),0,7); cx.fill(); }
+    cx.globalAlpha=1;
+  });
+}
+
 function drawWalker(x,y,now){
   const walking = S.running && !S.paused && !S.cardOpen && !(S.active&&S.active.looked);
   const p = walking ? Math.sin(now/180*S.speed) : 0; const s=SH/380;
@@ -1506,7 +1673,7 @@ function drawWalker(x,y,now){
    BOOT
    ========================================================= */
 document.querySelectorAll('.look').forEach(b=>b.onclick=()=>onLook(b.dataset.d));
-wireOpts('optLen','len'); wireOpts('optMode','mode');
+wireOpts('optLen','len'); wireOpts('optMode','mode'); wireOpts('optView','view');
 $('customPlace').addEventListener('keydown',e=>{ if(e.key==='Enter') createCustomWalk(); });
 buildMenu();
 requestAnimationFrame(loop);
