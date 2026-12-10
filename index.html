@@ -673,11 +673,8 @@ body.embedded .modal{position:absolute;min-height:100%;overflow:visible}
   <div class="card">
     <div class="photo" id="cPhoto"><span class="credit" id="cCredit"></span></div>
     <div class="imgnote" id="cImgNote">
-      <span>📷 Photos are found automatically and may not always match. Not quite right? Search Google Images for:</span>
-      <code id="cImgQ"></code>
-      <button id="cImgCopy">📋 Copy</button>
-      <a id="cImgLink" href="#" target="_blank" rel="noopener">🔎 Open Google Images</a>
-      <span id="cImgCopied" style="color:var(--ok);font-weight:800"></span>
+      <span>📷 Photos are found automatically and may not always match. Want more? See the Real Thing, below this tool, shows real photos of anything you type.</span>
+      <button id="cImgMore" type="button">📷 More photos below</button>
     </div>
     <div id="cAi"></div>
     <div class="body">
@@ -1236,14 +1233,10 @@ function setImgNote(ev){
   let q = (ev.q || ev.name || '').trim();
   if(place && !q.toLowerCase().includes(place.split(',')[0].toLowerCase().split(' ')[0])) q = q + ' ' + place.split(',')[0];
   $('cImgNote').style.display='flex';
-  $('cImgQ').textContent = q;
-  $('cImgLink').href = 'https://www.google.com/search?tbm=isch&q=' + encodeURIComponent(q);
-  $('cImgCopied').textContent='';
-  $('cImgCopy').onclick = ()=>{
-    navigator.clipboard.writeText(q).then(()=>{ $('cImgCopied').textContent='Copied!'; })
-      .catch(()=>{ $('cImgCopied').textContent='Select the words and copy them.'; });
-  };
+  $('cImgMore').onclick = lwMorePhotos;
 }
+// "More photos below": asks the website page to scroll down to the See the Real Thing section (CSS ID "photos")
+function lwMorePhotos(){ try { parent.postMessage({ lwScrollPhotos: true }, "*"); } catch (e) {} }
 function cardShown(){
   if(window.parent===window) return;
   document.body.classList.add('embedded');
